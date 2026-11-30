@@ -2,7 +2,7 @@ namespace KnowledgeBase.Api.Projects;
 
 // The leadership report on the chosen projects, covering the last Days days. Summary and each project's
 // Goal, Progress and Next are written to share; ForYou holds notes for you only (a health that doesn't
-// match the notes, a project not checked in lately, what was left out) and never goes in the report.
+// match the notes, a project not updated lately, what was left out) and never goes in the report.
 // Assisted is false when no assistant wrote it, so the text is your own and needs a closer look.
 public record ProjectReport(
     DateOnly Date,
@@ -66,9 +66,9 @@ public class PlainProjectReporter : IProjectReporter
         var forYou = new List<string> { "Written without the assistant: your notes appear as typed, so read them before sharing." };
         foreach (var p in projects)
         {
-            var quiet = (int)(DateTimeOffset.UtcNow - p.LastCheckedIn).TotalDays;
+            var quiet = ProjectActivity.DaysSinceUpdated(p, DateTimeOffset.UtcNow);
             if (quiet >= 14)
-                forYou.Add($"{p.Name} hasn't been checked in for {quiet} days.");
+                forYou.Add($"{p.Name} hasn't been updated for {quiet} days.");
             if (p.Goal is null)
                 forYou.Add($"{p.Name} has no goal yet; add one on its page.");
         }

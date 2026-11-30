@@ -807,10 +807,8 @@ body.viewer-open { overflow: hidden; }
 .archived-banner[hidden] { display: none; }
 .archived-banner b { display: block; font-size: 0.95rem; }
 .archived-banner button { flex: none; width: auto; padding: 8px 16px; }
-.project-page-checkin { display: flex; align-items: center; gap: 10px; }
-.page-checked { flex: 1; margin: 0; padding: 10px 12px; background: var(--surface); font-size: 14px; }
+.page-checked { margin: 0; padding: 10px 12px; background: var(--surface); font-size: 14px; }
 .page-checked.is-stale { border: 1px dashed var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, var(--bg)); color: var(--yellow); }
-.checkin { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 14px; background: var(--blue); color: var(--on-accent); font-size: 15px; font-weight: 700; white-space: nowrap; }
 .page-notes { display: grid; gap: 4px; }
 .page-notes-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--muted); }
 .page-notes-head .link { padding: 2px 0; font-size: 0.9rem; }

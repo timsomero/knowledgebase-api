@@ -45,7 +45,7 @@ public class ClaudeProjectReporter(AnthropicClient client, ILogger<ClaudeProject
             when nothing is known.
         - forYou: short notes to the owner only, never shown to leadership, for anything worth a look
           before sharing: a health that doesn't match the notes or activity (say what you saw), a project
-          not checked in for 14 days or more, a target date passed or close while the project isn't on
+          not updated for 14 days or more, a target date passed or close while the project isn't on
           track, and what kinds of things you left out (name the project, never repeat the secret
           itself). An empty list is fine.
 
@@ -101,7 +101,7 @@ public class ClaudeProjectReporter(AnthropicClient client, ILogger<ClaudeProject
             health = HealthNames[p.Health],
             blockedReason = p.Health == ProjectHealth.Blocked ? p.BlockedReason : null,
             targetDate = p.TargetDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            daysSinceCheckedIn = (int)(now - p.LastCheckedIn).TotalDays,
+            daysSinceUpdated = ProjectActivity.DaysSinceUpdated(p, now),
             goal = p.Goal,
             notes = p.Notes,
             activity = p.Log.Where(e => e.At >= since).Select(e => new

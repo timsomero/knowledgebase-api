@@ -45,7 +45,7 @@ public static class ProjectEndpoints
         app.MapGet("/projects/{id:guid}", async (Guid id, IProjectStore store) =>
             await store.GetAsync(id) is { } project ? Results.Ok(project) : Results.NotFound());
 
-        // A new project counts as checked in now, and its log starts with "Project added".
+        // A new project's log starts with "Project added".
         app.MapPost("/projects", async (CreateProjectRequest request, IProjectStore store) =>
         {
             var now = DateTimeOffset.UtcNow;
@@ -60,7 +60,6 @@ public static class ProjectEndpoints
                 NormalizeGoal(request.Goal),
                 NormalizeNotes(request.ExecutiveUpdate),
                 [new ProjectLogEntry(Guid.NewGuid(), now, "Project added", Auto: true)],
-                now,
                 now,
                 now);
             if (Validate(project) is { } error)
@@ -115,18 +114,6 @@ public static class ProjectEndpoints
                 await store.AddLogAsync(id, new ProjectLogEntry(Guid.NewGuid(), now, $"Health: {HealthNames[before.Health]} → {HealthNames[project.Health]}", Auto: true));
             if (project.BlockedReason is { } reason && reason != before.BlockedReason)
                 await store.AddLogAsync(id, new ProjectLogEntry(Guid.NewGuid(), now, $"Blocked reason: {reason}", Auto: true));
-            return await store.GetAsync(id) is { } saved ? Results.Ok(saved) : Results.NotFound();
-        });
-
-        // "Checked in": you looked at the project today, so the board stops fading it.
-        app.MapPost("/projects/{id:guid}/checkin", async (Guid id, IProjectStore store) =>
-        {
-            if (await store.GetAsync(id) is not { } project)
-                return Results.NotFound();
-
-            var now = DateTimeOffset.UtcNow;
-            await store.UpdateAsync(project with { LastCheckedIn = now, UpdatedAt = now });
-            await store.AddLogAsync(id, new ProjectLogEntry(Guid.NewGuid(), now, "Checked in", Auto: true));
             return await store.GetAsync(id) is { } saved ? Results.Ok(saved) : Results.NotFound();
         });
 

@@ -1,6 +1,6 @@
 // The Projects board (Projects in the top switch): a tile per long-running work project, and each
 // project's page (#project/<id>, or #project/new to add one) holding everything about it: its details,
-// edited in place, check-in, health, notes and the activity log. Archived projects leave the board for
+// edited in place, health, notes and the activity log. Archived projects leave the board for
 // their own list (#projects/archived), where each can be opened and restored.
 // Uses $, api, showError, showToast, settings and shortName from app.js, and setStatus from workouts.js.
 
@@ -13,16 +13,16 @@ const showingArchived = () => location.hash === '#projects/archived';
 let pageProjectId = null; // the project its page shows; null while adding one
 
 const HEALTH_NAME = { on_track: 'On track', needs_attention: 'Needs attention', blocked: 'Blocked' };
-// A project not checked in for this many days fades on the board.
+// A project not updated for this many days fades on the board.
 const STALE_DAYS = 14;
 
 const daysSince = (iso) => Math.floor((Date.now() - new Date(iso)) / 86400000);
-const isStale = (project) => daysSince(project.lastCheckedIn) >= STALE_DAYS;
 
-// When anything last happened on a project: an edit, a check-in or a line in its log.
+// When a project was last updated: an edit or a line in its log.
 const lastActivity = (project) => Math.max(new Date(project.updatedAt), new Date(project.createdAt), ...project.log.map((e) => new Date(e.at)));
 // Calendar days since then on this device: 0 today, 1 yesterday.
 const daysSinceActivity = (project) => Math.max(0, Math.round((new Date().setHours(0, 0, 0, 0) - new Date(lastActivity(project)).setHours(0, 0, 0, 0)) / 86400000));
+const isStale = (project) => daysSinceActivity(project) >= STALE_DAYS;
 // From this many days the last-updated square turns yellow, as a task's does.
 const QUIET_PROJECT_DAYS = 7;
 
@@ -169,7 +169,7 @@ async function showProjectsBoard() {
   }
 }
 
-// Blocked first, then the ones needing attention or not checked in lately, then the rest; bigger first.
+// Blocked first, then the ones needing attention or not updated lately, then the rest; bigger first.
 function boardOrder(list) {
   const rank = (p) => (p.health === 'blocked' ? 0 : p.health === 'needs_attention' || isStale(p) ? 1 : 2);
   const order = { large: 0, medium: 1, small: 2 };
@@ -227,9 +227,9 @@ function renderArchivedTile(project) {
   return tile;
 }
 
-// The tile's one extra line: not checked in lately, else the target date, else when you last wrote in its log.
+// The tile's one extra line: the target date, else when you last wrote in its log. (How long since the last
+// update is in the tile's corner square.)
 function tileNote(project) {
-  if (isStale(project)) return `Not checked in ${daysSince(project.lastCheckedIn)} days`;
   if (project.targetDate) return `Target ${formatTarget(project.targetDate, false)}`;
   const last = project.log.filter((e) => !e.auto).at(-1);
   if (!last) return '';
@@ -349,8 +349,8 @@ function renderProjectPage(fresh = false) {
     showNotesView();
   }
 
-  const days = daysSince(project.lastCheckedIn);
-  $('page-checked').textContent = days === 0 ? 'Checked in today' : days === 1 ? 'Last checked in yesterday' : `Last checked in ${days} days ago`;
+  const days = daysSinceActivity(project);
+  $('page-checked').textContent = days === 0 ? 'Updated today' : days === 1 ? 'Last updated yesterday' : `Last updated ${days} days ago`;
   $('page-checked').classList.toggle('is-stale', isStale(project));
   for (const b of $('page-health').querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.value === project.health));
   // The blocked reason shows only while the project is Blocked; it is kept if the health changes.
@@ -456,18 +456,6 @@ $('page-health').addEventListener('click', async (e) => {
     const project = projects.find((p) => p.id === pageProjectId);
     replaceProject((await saveItem('projects', 'PATCH', `/projects/${pageProjectId}`, { health: b.dataset.value }, project)).item);
     if (b.dataset.value === 'blocked') $('page-blocked-reason').focus();
-  } catch (err) {
-    showToast(err.message, 'warn');
-  }
-});
-
-$('page-checkin').addEventListener('click', async () => {
-  if (!pageProjectId) return;
-  try {
-    const project = projects.find((p) => p.id === pageProjectId);
-    const { item, queued } = await saveItem('projects', 'POST', `/projects/${pageProjectId}/checkin`, undefined, project);
-    replaceProject(item);
-    showToast(queued ? `Checked in on this device; it will sync when you're back online.` : 'Checked in.');
   } catch (err) {
     showToast(err.message, 'warn');
   }
