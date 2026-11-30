@@ -258,6 +258,12 @@ function renderTile(project) {
   note.className = 'project-note own-line';
   note.textContent = tileNote(project);
 
+  // A blocked project shows what it is waiting on.
+  const reason = project.health === 'blocked' && project.blockedReason?.trim();
+  const blocked = document.createElement('span');
+  blocked.className = 'tile-blocked own-line';
+  if (reason) blocked.textContent = reason;
+
   const bottom = document.createElement('span');
   bottom.className = 'project-row';
   bottom.append(healthBadge(project.health, project.health === 'needs_attention' ? 'Attention' : HEALTH_NAME[project.health]));
@@ -277,6 +283,7 @@ function renderTile(project) {
   const upper = document.createElement('span');
   upper.append(head);
   if (note.textContent) upper.append(note);
+  if (reason) upper.append(blocked);
   tile.append(upper, bottom);
   return tile;
 }
@@ -346,6 +353,9 @@ function renderProjectPage(fresh = false) {
   $('page-checked').textContent = days === 0 ? 'Checked in today' : days === 1 ? 'Last checked in yesterday' : `Last checked in ${days} days ago`;
   $('page-checked').classList.toggle('is-stale', isStale(project));
   for (const b of $('page-health').querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.value === project.health));
+  // The blocked reason shows only while the project is Blocked; it is kept if the health changes.
+  $('page-blocked-field').hidden = project.health !== 'blocked';
+  if (fresh || document.activeElement !== $('page-blocked-reason')) $('page-blocked-reason').value = project.blockedReason ?? '';
 
   $('activity-log').replaceChildren(...[...project.log].reverse().map((entry) => {
     const li = document.createElement('li');
@@ -445,6 +455,7 @@ $('page-health').addEventListener('click', async (e) => {
   try {
     const project = projects.find((p) => p.id === pageProjectId);
     replaceProject((await saveItem('projects', 'PATCH', `/projects/${pageProjectId}`, { health: b.dataset.value }, project)).item);
+    if (b.dataset.value === 'blocked') $('page-blocked-reason').focus();
   } catch (err) {
     showToast(err.message, 'warn');
   }
@@ -549,6 +560,7 @@ $('activity-form').addEventListener('submit', async (e) => {
 // Done: saves whatever isn't saved yet (a name, goal, executive update or notes still being typed, text left in
 // the Activity box)
 // and goes back to the board. Anything that fails to save keeps you on the page with its message.
+$('page-blocked-reason').addEventListener('change', (e) => saveDetail('blockedReason', e.target.value.trim() || null));
 $('page-done').addEventListener('click', async () => {
   if (!pageProjectId) return;
   const done = $('page-done');
@@ -556,7 +568,8 @@ $('page-done').addEventListener('click', async () => {
   try {
     const f = $('project-details').elements;
     const saved = await saveDetail('name', f.name.value.trim()) && await saveDetail('goal', f.goal.value.trim() || null)
-      && await saveDetail('executiveUpdate', f.executiveUpdate.value.trimEnd() || null) && await saveNotes();
+      && await saveDetail('executiveUpdate', f.executiveUpdate.value.trimEnd() || null)
+      && await saveDetail('blockedReason', $('page-blocked-reason').value.trim() || null) && await saveNotes();
     if (!saved) return;
     const entry = $('activity-form').elements.text;
     const text = entry.value.trim();

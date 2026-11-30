@@ -14,6 +14,12 @@ public record ProjectReport(
 
 // GoalSuggested: the project has no goal, so the assistant suggested one from its notes. ExecutiveUpdate is
 // copied from the project exactly as written, for the slide; it is never sent to the assistant or rewritten.
+// BlockedReason is the project's own reason, word for word, while it is Blocked (empty otherwise).
+public static class BlockedReasons
+{
+    public static string Of(Project p) => p.Health == ProjectHealth.Blocked ? p.BlockedReason ?? "" : "";
+}
+
 public record ProjectReportItem(
     Guid Id,
     string Name,
@@ -24,7 +30,8 @@ public record ProjectReportItem(
     bool GoalSuggested,
     string Progress,
     string Next,
-    string ExecutiveUpdate = "");
+    string ExecutiveUpdate = "",
+    string BlockedReason = "");
 
 public interface IProjectReporter
 {
@@ -45,7 +52,7 @@ public class PlainProjectReporter : IProjectReporter
             var updates = p.Log.Where(e => !e.Auto && e.At >= since).Select(e => e.Text.Trim().TrimEnd('.') + ".").ToList();
             return new ProjectReportItem(p.Id, p.Name, p.Category, p.Health, p.TargetDate, p.Goal ?? "", GoalSuggested: false,
                 updates.Count == 0 ? "No updates in this period." : string.Join(" ", updates), Next: "",
-                ExecutiveUpdate: p.ExecutiveUpdate ?? "");
+                ExecutiveUpdate: p.ExecutiveUpdate ?? "", BlockedReason: BlockedReasons.Of(p));
         }).ToList();
 
         var counts = string.Join(", ", new[]

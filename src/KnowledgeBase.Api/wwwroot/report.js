@@ -158,7 +158,10 @@ function renderReportDoc(doc, report) {
       const head = el('div', 'report-project-head');
       head.append(el('h3', 'report-name', p.name), healthBadge(p.health));
       const meta = el('p', 'report-meta', [p.category, p.targetDate && `Target ${formatTarget(p.targetDate)}`].filter(Boolean).join(' · '));
-      section.append(head, meta, ...reportLine('goal', 'Goal', p.goal), ...reportLine('progress', 'Progress', p.progress), ...reportLine('next', 'Next and risks', p.next));
+      // What a blocked project is waiting on, word for word from its page (change it there).
+      const blocked = p.health === 'blocked' && p.blockedReason?.trim() ? [el('p', 'report-blocked', `Blocked by: ${p.blockedReason.trim()}`)] : [];
+      for (const b of blocked) b.contentEditable = 'false';
+      section.append(head, meta, ...blocked, ...reportLine('goal', 'Goal', p.goal), ...reportLine('progress', 'Progress', p.progress), ...reportLine('next', 'Next and risks', p.next));
       return section;
     }),
     ...slideSection(report),
@@ -217,7 +220,7 @@ function reportText(doc) {
     if (node.classList.contains('report-project')) {
       const name = node.querySelector('.report-name')?.innerText.trim() ?? '';
       const lines = [`${name.toUpperCase()} (${HEALTH_NAME[node.dataset.health]})`];
-      for (const line of node.querySelectorAll('.report-meta, .report-line')) lines.push(line.innerText.trim());
+      for (const line of node.querySelectorAll('.report-meta, .report-blocked, .report-line')) lines.push(line.innerText.trim());
       blocks.push(lines.filter(Boolean).join('\n'));
     } else if (node.classList.contains('report-slide')) {
       blocks.push(`${SLIDE_TITLE.toUpperCase()}\n\n${slideText(node)}`);

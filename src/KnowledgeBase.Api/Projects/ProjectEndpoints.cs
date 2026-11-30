@@ -28,6 +28,7 @@ public static class ProjectEndpoints
     private const int MaxNotesLength = 10000;
     private const int MaxGoalLength = 500;
     private const int MaxExecutiveUpdateLength = 5000;
+    private const int MaxBlockedReasonLength = 500;
     private const int MaxLogLength = 2000;
 
     internal static readonly Dictionary<ProjectHealth, string> HealthNames = new()
@@ -70,7 +71,8 @@ public static class ProjectEndpoints
         });
 
         // Partial update: only the fields present in the body change; send null to clear targetDate,
-        // notes, goal or executiveUpdate. A change of health is written to the log.
+        // notes, goal, executiveUpdate or blockedReason. A change of health, and a new blocked reason, are written
+        // to the log.
         app.MapPatch("/projects/{id:guid}", async (Guid id, JsonObject body, IProjectStore store, IOptions<JsonOptions> jsonOptions) =>
         {
             if (await store.GetAsync(id) is not { } before)
@@ -96,6 +98,8 @@ public static class ProjectEndpoints
                     project = project with { Goal = NormalizeGoal(goal?.Deserialize<string>(options)) };
                 if (body.TryGetPropertyValue("executiveUpdate", out var executiveUpdate))
                     project = project with { ExecutiveUpdate = NormalizeNotes(executiveUpdate?.Deserialize<string>(options)) };
+                if (body.TryGetPropertyValue("blockedReason", out var blockedReason))
+                    project = project with { BlockedReason = NormalizeNotes(blockedReason?.Deserialize<string>(options)) };
             }
             catch (Exception ex) when (ex is JsonException or InvalidOperationException)
             {
@@ -109,6 +113,8 @@ public static class ProjectEndpoints
             await store.UpdateAsync(project with { UpdatedAt = now });
             if (project.Health != before.Health)
                 await store.AddLogAsync(id, new ProjectLogEntry(Guid.NewGuid(), now, $"Health: {HealthNames[before.Health]} → {HealthNames[project.Health]}", Auto: true));
+            if (project.BlockedReason is { } reason && reason != before.BlockedReason)
+                await store.AddLogAsync(id, new ProjectLogEntry(Guid.NewGuid(), now, $"Blocked reason: {reason}", Auto: true));
             return await store.GetAsync(id) is { } saved ? Results.Ok(saved) : Results.NotFound();
         });
 
@@ -206,6 +212,7 @@ public static class ProjectEndpoints
         : project.Notes?.Length > MaxNotesLength ? $"Notes can be up to {MaxNotesLength} characters."
         : project.Goal?.Length > MaxGoalLength ? $"The goal can be up to {MaxGoalLength} characters."
         : project.ExecutiveUpdate?.Length > MaxExecutiveUpdateLength ? $"The executive update can be up to {MaxExecutiveUpdateLength} characters."
+        : project.BlockedReason?.Length > MaxBlockedReasonLength ? $"The blocked reason can be up to {MaxBlockedReasonLength} characters."
         : !Enum.IsDefined(project.Size) || !Enum.IsDefined(project.Health) ? "Unknown size or health."
         : null;
 

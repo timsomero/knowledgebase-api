@@ -62,6 +62,7 @@ public static class ReportEndpoints
                     Progress = p.Progress?.Trim() ?? "",
                     Next = p.Next?.Trim() ?? "",
                     ExecutiveUpdate = p.ExecutiveUpdate?.TrimEnd() ?? "", // your wording, kept as written
+                    BlockedReason = p.BlockedReason?.Trim() ?? "",
                 }).ToList(),
                 request.Assisted ?? false);
             await store.AddAsync(report);
