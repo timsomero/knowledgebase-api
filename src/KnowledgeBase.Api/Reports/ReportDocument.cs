@@ -55,6 +55,8 @@ public static partial class ReportDocument
                 body.Add(Para([Run("Area: ", bold: true), Run(p.Category)]));
             var (_, healthName, color) = Healths.First(h => h.Health == p.Health);
             body.Add(Para([Run("Status: ", bold: true), Run(healthName, bold: true, color: color)]));
+            if (p.Health == ProjectHealth.Blocked && !string.IsNullOrWhiteSpace(p.BlockedReason))
+                body.Add(Para([Run("Blocked by: ", bold: true), Run(p.BlockedReason)]));
             if (p.TargetDate is { } target)
                 body.Add(Para([Run("Target: ", bold: true), Run(target.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture))]));
             if (!string.IsNullOrWhiteSpace(p.Goal))

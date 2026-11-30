@@ -8,9 +8,11 @@ public enum ProjectHealth { OnTrack, NeedsAttention, Blocked }
 
 // A long-running work project on the Projects board. Goal is what it is for, in a sentence (it heads the
 // project in the leadership report); ExecutiveUpdate is your own wording for the executives' slide, which
-// the report copies word for word and never rewrites; Notes hold the standing details (scope, contacts, links); Log is its dated activity, oldest first. LastCheckedIn is when it was last looked at; the board
-// fades a project not checked in for two weeks. ArchivedAt is set while the project is archived: it is off
+// the report copies word for word and never rewrites; Notes hold the standing details (scope, contacts, links); Log is its dated activity, oldest first. The board
+// fades a project with no update (an edit or a line in its log) for two weeks. ArchivedAt is set while the project is archived: it is off
 // the board, the leadership report and the assistant, but keeps everything and can be restored.
+// BlockedReason says what a blocked project is waiting on; it shows (and goes in the report) only while the
+// project is Blocked, and is kept if the health changes so it comes back if the project is blocked again.
 public record Project(
     Guid Id,
     string Name,
@@ -22,14 +24,23 @@ public record Project(
     string? Goal,
     string? ExecutiveUpdate,
     IReadOnlyList<ProjectLogEntry> Log,
-    DateTimeOffset LastCheckedIn,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    DateTimeOffset? ArchivedAt = null);
+    DateTimeOffset? ArchivedAt = null,
+    string? BlockedReason = null);
 
 // One line of a project's activity: something you wrote, or (Auto) a change the app recorded, like
-// "Checked in" or "Health: On track → Blocked".
+// "Health: On track → Blocked".
 public record ProjectLogEntry(Guid Id, DateTimeOffset At, string Text, bool Auto);
+
+public static class ProjectActivity
+{
+    // When the project was last updated: an edit or a line in its log (the board's "Updated" square).
+    public static DateTimeOffset LastUpdated(Project p) =>
+        p.Log.Select(e => e.At).Append(p.UpdatedAt).Append(p.CreatedAt).Max();
+
+    public static int DaysSinceUpdated(Project p, DateTimeOffset now) => (int)(now - LastUpdated(p)).TotalDays;
+}
 
 public interface IProjectStore
 {

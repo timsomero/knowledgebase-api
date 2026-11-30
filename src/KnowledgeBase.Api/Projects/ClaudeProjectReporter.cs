@@ -18,7 +18,8 @@ public class ClaudeProjectReporter(AnthropicClient client, ILogger<ClaudeProject
         You write a short status report on work projects for the owner's leadership. The owner keeps the
         projects in a personal app, often typing or dictating quickly, so expect shorthand, typos and
         speech-to-text mistakes. Each project comes with its health (set by the owner), target date, goal,
-        notes and the activity log for the period being reported.
+        notes and the activity log for the period being reported; a blocked project also has its blockedReason
+        (what it is waiting on), which the next steps should mention.
 
         Write for busy senior leaders: plain, confident, factual sentences, no jargon or internal
         shorthand, no filler, no exclamation marks. Never invent facts, dates, numbers or names; use only
@@ -44,7 +45,7 @@ public class ClaudeProjectReporter(AnthropicClient client, ILogger<ClaudeProject
             when nothing is known.
         - forYou: short notes to the owner only, never shown to leadership, for anything worth a look
           before sharing: a health that doesn't match the notes or activity (say what you saw), a project
-          not checked in for 14 days or more, a target date passed or close while the project isn't on
+          not updated for 14 days or more, a target date passed or close while the project isn't on
           track, and what kinds of things you left out (name the project, never repeat the secret
           itself). An empty list is fine.
 
@@ -98,8 +99,9 @@ public class ClaudeProjectReporter(AnthropicClient client, ILogger<ClaudeProject
             name = p.Name,
             category = p.Category,
             health = HealthNames[p.Health],
+            blockedReason = p.Health == ProjectHealth.Blocked ? p.BlockedReason : null,
             targetDate = p.TargetDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            daysSinceCheckedIn = (int)(now - p.LastCheckedIn).TotalDays,
+            daysSinceUpdated = ProjectActivity.DaysSinceUpdated(p, now),
             goal = p.Goal,
             notes = p.Notes,
             activity = p.Log.Where(e => e.At >= since).Select(e => new
@@ -168,14 +170,14 @@ public class ClaudeProjectReporter(AnthropicClient client, ILogger<ClaudeProject
             {
                 forYou.Add($"The assistant didn't write up {p.Name}; check its entry.");
                 return new ProjectReportItem(p.Id, p.Name, p.Category, p.Health, p.TargetDate, p.Goal ?? "", false, "No updates in this period.", "",
-                    p.ExecutiveUpdate ?? "");
+                    p.ExecutiveUpdate ?? "", BlockedReasons.Of(p));
             }
             var goal = a.Goal?.Trim() ?? "";
             var suggested = p.Goal is null && goal.Length > 0;
             if (suggested)
                 forYou.Add($"{p.Name} has no goal, so the assistant suggested one. If it's right, add it on the project's page.");
             return new ProjectReportItem(p.Id, p.Name, p.Category, p.Health, p.TargetDate,
-                goal, suggested, a.Progress?.Trim() ?? "", a.Next?.Trim() ?? "", p.ExecutiveUpdate ?? "");
+                goal, suggested, a.Progress?.Trim() ?? "", a.Next?.Trim() ?? "", p.ExecutiveUpdate ?? "", BlockedReasons.Of(p));
         }).ToList();
 
         return new ProjectReport(today, days, answer.Summary.Trim(), forYou, items, Assisted: true);

@@ -101,7 +101,7 @@ lives in memory and is lost on restart.
 | `/projects/report` | POST | signed in | Has Claude write the leadership report on the chosen projects (`days`, `projectIds`, `today`); not saved |
 | `/reports`, `/reports/{id}` | GET · POST · DELETE | signed in | Saved leadership reports, newest first; `DELETE /reports` deletes them all |
 | `/ideas`, `/ideas/{id}` | GET · POST · PUT · DELETE | signed in | Ideas from the idea catcher, most recently changed first |
-| `/projects/{id}/checkin`, `/projects/{id}/log`, `/projects/{id}/log/{entryId}` | POST · DELETE | signed in | Check a project in; add or remove a line in its activity log |
+| `/projects/{id}/log`, `/projects/{id}/log/{entryId}` | POST · DELETE | signed in | Add or remove a line in its activity log |
 | `/notes`, `/notes/{id}` | GET · POST · DELETE | signed in | The original notes API (no screen in the app) |
 
 ## How sign-in works
@@ -177,7 +177,7 @@ sequenceDiagram
   P->>S: 1. POST /projects/report (days, chosen projects, today)
   S->>F: read the projects
   Note over S: order as on the board:<br/>blocked, needs attention, on track; bigger first
-  S->>C: 2. each project's name, category, health, target date, days since check-in,<br/>goal, notes and the period's activity log, answer as JSON
+  S->>C: 2. each project's name, category, health, target date, days since last updated,<br/>goal, notes and the period's activity log, answer as JSON
   C-->>S: summary, goal / progress / next for each project, notes for you
   Note over S: names, health and dates always come<br/>from the projects, never from Claude
   S-->>P: 3. the report (not saved yet)
@@ -257,7 +257,7 @@ and each device opens on the tab it was last on.
 | `/` | Tasks tab, with the Personal / Work switch, the idea lightbulb and the background tidy-up; an open task has its activity and, when delegated, a Follow-up email button | `app.js`: sign-in, routing, tasks, modes |
 | `/` (a task's form) | Tags and Delegated to pickers; Photos row and the full-screen photo viewer | `tag-picker.js`, `person-picker.js`, `photos.js` |
 | `/#projects` | Projects tab: a tile per project (all the same size), colored by health | `projects.js` |
-| `/#project/<id>` | Everything about a project: name, category, size, target date, goal and executive update (edited in place), check-in, health, notes (their web links listed under the box as buttons) and the activity log (links tappable), and Delete | `projects.js` |
+| `/#project/<id>` | Everything about a project: name, category, size, target date, goal and executive update (edited in place), health, notes (their web links listed under the box as buttons) and the activity log (links tappable), and Delete | `projects.js` |
 | `/#project/new` | Add a project | `projects.js` |
 | `/#report` | Leadership report: pick the period and projects, read and edit what Claude wrote, Save or Copy | `report.js` |
 | `/#reports`, `/#reports/<id>` | Saved reports (from Settings or the board): select and delete, or open one to copy or delete | `report.js` |

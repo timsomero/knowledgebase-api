@@ -2,7 +2,7 @@ namespace KnowledgeBase.Api.Projects;
 
 // The leadership report on the chosen projects, covering the last Days days. Summary and each project's
 // Goal, Progress and Next are written to share; ForYou holds notes for you only (a health that doesn't
-// match the notes, a project not checked in lately, what was left out) and never goes in the report.
+// match the notes, a project not updated lately, what was left out) and never goes in the report.
 // Assisted is false when no assistant wrote it, so the text is your own and needs a closer look.
 public record ProjectReport(
     DateOnly Date,
@@ -14,6 +14,12 @@ public record ProjectReport(
 
 // GoalSuggested: the project has no goal, so the assistant suggested one from its notes. ExecutiveUpdate is
 // copied from the project exactly as written, for the slide; it is never sent to the assistant or rewritten.
+// BlockedReason is the project's own reason, word for word, while it is Blocked (empty otherwise).
+public static class BlockedReasons
+{
+    public static string Of(Project p) => p.Health == ProjectHealth.Blocked ? p.BlockedReason ?? "" : "";
+}
+
 public record ProjectReportItem(
     Guid Id,
     string Name,
@@ -24,7 +30,8 @@ public record ProjectReportItem(
     bool GoalSuggested,
     string Progress,
     string Next,
-    string ExecutiveUpdate = "");
+    string ExecutiveUpdate = "",
+    string BlockedReason = "");
 
 public interface IProjectReporter
 {
@@ -45,7 +52,7 @@ public class PlainProjectReporter : IProjectReporter
             var updates = p.Log.Where(e => !e.Auto && e.At >= since).Select(e => e.Text.Trim().TrimEnd('.') + ".").ToList();
             return new ProjectReportItem(p.Id, p.Name, p.Category, p.Health, p.TargetDate, p.Goal ?? "", GoalSuggested: false,
                 updates.Count == 0 ? "No updates in this period." : string.Join(" ", updates), Next: "",
-                ExecutiveUpdate: p.ExecutiveUpdate ?? "");
+                ExecutiveUpdate: p.ExecutiveUpdate ?? "", BlockedReason: BlockedReasons.Of(p));
         }).ToList();
 
         var counts = string.Join(", ", new[]
@@ -59,9 +66,9 @@ public class PlainProjectReporter : IProjectReporter
         var forYou = new List<string> { "Written without the assistant: your notes appear as typed, so read them before sharing." };
         foreach (var p in projects)
         {
-            var quiet = (int)(DateTimeOffset.UtcNow - p.LastCheckedIn).TotalDays;
+            var quiet = ProjectActivity.DaysSinceUpdated(p, DateTimeOffset.UtcNow);
             if (quiet >= 14)
-                forYou.Add($"{p.Name} hasn't been checked in for {quiet} days.");
+                forYou.Add($"{p.Name} hasn't been updated for {quiet} days.");
             if (p.Goal is null)
                 forYou.Add($"{p.Name} has no goal yet; add one on its page.");
         }

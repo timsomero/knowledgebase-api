@@ -42,6 +42,7 @@ public class FirestoreReportStore(FirestoreDb db) : IReportStore
             ["progress"] = p.Progress,
             ["next"] = p.Next,
             ["executiveUpdate"] = p.ExecutiveUpdate,
+            ["blockedReason"] = p.BlockedReason,
         }).ToList(),
     });
 
@@ -95,7 +96,8 @@ public class FirestoreReportStore(FirestoreDb db) : IReportStore
                 p.GetValueOrDefault("goalSuggested") is true,
                 p.GetValueOrDefault("progress") as string ?? "",
                 p.GetValueOrDefault("next") as string ?? "",
-                p.GetValueOrDefault("executiveUpdate") as string ?? "")).ToList(),
+                p.GetValueOrDefault("executiveUpdate") as string ?? "",
+                p.GetValueOrDefault("blockedReason") as string ?? "")).ToList(),
             doc.GetValue<bool>("assisted"));
     }
 }

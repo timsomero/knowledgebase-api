@@ -44,7 +44,6 @@ A small ASP.NET Core REST API, packaged as a Docker container, intended to run o
 | GET    | `/projects`   | List the projects, archived ones too (`archivedAt` set) |
 | POST   | `/projects`   | Add a project (see below) |
 | PATCH  | `/projects/{id}` | Update some fields of a project |
-| POST   | `/projects/{id}/checkin` | Mark a project as checked in now |
 | POST   | `/projects/{id}/archive` | Archive a project: off the board, the report and the assistant, nothing lost |
 | POST   | `/projects/{id}/restore` | Bring an archived project back to the board |
 | POST   | `/projects/{id}/log` | Add a line to the project's activity log (`{"text": "..."}`) |
@@ -119,8 +118,8 @@ as tiles; tapping one opens its page with notes and an activity log.
   "targetDate": "2027-06-30",
   "notes": "Scope: …",
   "goal": "Fail over the core systems to the second site within four hours",
-  "log": [{ "id": "…", "at": "…", "text": "Checked in", "auto": true }],
-  "lastCheckedIn": "…",
+  "log": [{ "id": "…", "at": "…", "text": "Project added", "auto": true }],
+  "blockedReason": null,
   "createdAt": "…",
   "updatedAt": "…"
 }
@@ -128,13 +127,14 @@ as tiles; tapping one opens its page with notes and an activity log.
 
 - `size` is `small`, `medium` or `large` and only sets the order on the board (bigger first). `health` is `on_track`,
   `needs_attention` or `blocked`. `category` is one of the work categories.
-- `POST /projects` needs `name` and `category`; it counts as checked in now. The board fades a project
-  after 14 days without a `POST /projects/{id}/checkin`.
+- `POST /projects` needs `name` and `category`. The board fades a project after 14 days without an update.
 - Each tile shows when the project last had activity (the latest of `updatedAt` and its log entries, so
-  edits, check-ins and log lines all count): a check with "Updated today", otherwise a small square with the
+  edits and log lines both count): a check with "Updated today", otherwise a small square with the
   days since, which turns yellow after 7 days like a quiet task's.
 - `log` is oldest first. Entries you add have `auto: false`; the app adds `auto: true` lines for
-  "Project added", "Checked in", "Archived", "Restored" and health changes. `PATCH` never changes the log.
+  "Project added", "Archived", "Restored", health changes and blocked-reason changes. `PATCH` never changes the log.
+- `blockedReason` (up to 500 characters) says what a blocked project is waiting on. It shows on the tile, the
+  page and the report only while the project is `blocked`, and is kept if the health changes.
 - `archivedAt` is set while a project is archived. Archived projects leave the board for **Archived projects**
   (`#projects/archived`, linked under the tiles), where each opens with a **Restore** button. They are left out of
   the report picker (and of `POST /projects/report` when `projectIds` is empty) and the Ask assistant only finds
@@ -148,7 +148,7 @@ The **Leadership report** button on the board opens `#report`: pick the period a
 `POST /projects/report` (`{"days": 14, "projectIds": [...], "today": "2026-10-31"}`, every project not
 archived when `projectIds` is empty) has Claude write each one up for leadership. It cleans the wording, leaves out
 credentials and remarks about people, never invents facts, and suggests a goal when a project has none.
-`forYou` holds notes for you only (a health that doesn't match the notes, a project not checked in lately,
+`forYou` holds notes for you only (a health that doesn't match the notes, a project not updated lately,
 what was left out). The app shows the report to read and edit, then copies it as plain text to paste
 elsewhere, or saves it. Without `ANTHROPIC_API_KEY` the report is put together from the projects as typed
 (`assisted: false`).
@@ -285,7 +285,7 @@ answer the app reads (tasks, notes, projects, ideas, settings...) is also kept, 
 one is shown, under an "Offline" bar. Changes made offline wait in an outbox on the device (`wwwroot/outbox.js`)
 and sync in order when the server answers again: tasks (add, edit, tick done, delete, activity; a task added
 offline is tidied up once it syncs), notes and ideas (write, edit, pin, file, delete) and projects (details,
-health, notes, check-in, activity). Task and project edits send only the fields you changed (last change wins,
+health, notes, activity). Task and project edits send only the fields you changed (last change wins,
 field by field). Photos, adding a project, the leadership report, the note tidy-up and Settings need a connection. Each deploy stamps its build into
 `sw.js` (Dockerfile), so the device picks up the new build in the background and shows it on the next open.
 Signing out deletes what was kept.

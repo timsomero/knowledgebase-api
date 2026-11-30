@@ -123,10 +123,7 @@
         <button type="submit" id="page-create" class="primary" hidden>Create project</button>
       </form>
       <div id="page-existing" class="page-existing">
-        <div class="project-page-checkin">
-          <p id="page-checked" class="page-checked"></p>
-          <button type="button" id="page-checkin" class="checkin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Checked in</button>
-        </div>
+        <p id="page-checked" class="page-checked"></p>
         <div class="field">
           <span class="field-label">Health</span>
           <div id="page-health" class="segmented project-choice" role="radiogroup" aria-label="Health">
@@ -135,6 +132,10 @@
             <button type="button" role="radio" data-value="blocked"><span class="dot blocked"></span>Blocked</button>
           </div>
         </div>
+        <label id="page-blocked-field" class="field blocked-field" hidden>
+          <span class="field-label">Blocked reason</span>
+          <textarea id="page-blocked-reason" rows="2" maxlength="500" spellcheck="true" autocorrect="on" autocapitalize="sentences" placeholder="What is it waiting on? Who or what is holding it up?"></textarea>
+        </label>
         <div class="page-notes">
           <div class="page-notes-head">
             <label for="page-notes">Notes</label>
