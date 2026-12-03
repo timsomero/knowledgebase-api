@@ -1,45 +1,41 @@
-/* One theme: stone and brass. A warm greige background, white cards with soft shadows, a deep slate for the
-   main buttons and the Personal side, and brass for the small details (section titles, the active tab, the
-   logo ring, checked boxes). The screen name, project names and page titles are set in Cormorant Garamond
-   (fonts/, self-hosted so it works offline); everything else is the system sans-serif. Status colors are
-   muted: amber for needs attention, garnet for overdue and blocked, slate gray for on track, ink blue for links.
-   (The names --charcoal and --orange are kept from earlier themes: --charcoal is the slate accent and
-   --orange the amber.) */
-@font-face {
-  font-family: "Cormorant Garamond";
-  font-style: normal;
-  font-weight: 500 700;
-  font-display: swap;
-  src: url("fonts/cormorant-garamond.woff2") format("woff2");
-}
+/* One theme: black and white outlines. A white page with thin black outlines on buttons, fields and cards, black
+   text, and almost no color. Color is kept for small bright highlights only: fluorescent orange for the logo,
+   the Ask stars and needs attention; hot pink for overdue, blocked and NEW; highlighter yellow for the
+   lightning bolts on the main action buttons and the active tab's underline. Never green.
+   (The names --charcoal, --orange and --brass are kept from earlier themes.) */
 :root {
-  --bg: #efebe4;           /* stone */
-  --surface: #ffffff;      /* cards */
-  --text: #23262b;
-  --muted: #8a8378;
-  --border: #ddd5c8;
-  --brass: #a9823a;
-  --charcoal: #2a2f3a;     /* slate: main buttons, Personal, the Ask button */
-  --orange: #b8862b;       /* amber: needs attention, note logs */
-  --orange-text: #9c6f1e;
-  --jade: #5c6b7a;         /* on track: slate gray, never green */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #111111;
+  --muted: #6b6b6b;
+  --border: #dcdcdc;       /* hairline dividers between rows */
+  --line: #111111;         /* the black outline on buttons, fields and cards */
+  --brass: #111111;
+  --charcoal: #111111;     /* selected toggles: Personal, Open, chips */
+  --orange: #ff5f00;       /* fluorescent orange: needs attention, the Ask stars, the logo */
+  --orange-text: #e65500;
+  --pink: #ff2d87;         /* hot pink: overdue, blocked, NEW */
+  --hilite: #ffe14d;       /* highlighter yellow: bolts, active tab */
+  --jade: #111111;         /* on track: plain black, never green */
   --tile-gray: #ffffff;
-  --tile-gray-mid: #fffaf0; /* needs attention: an amber tint */
-  --tile-gray-dark: #fff6f4; /* blocked: a garnet tint */
-  --blue: #2f4a6d;         /* ink blue: links */
-  --purple: #6e4c8f;       /* NEW */
-  --yellow: #b8862b;
-  --red: #8e2f2f;          /* garnet */
-  --label-bg: #f3eee5;     /* category, person and Exec update labels */
-  --label-text: #6d6455;
-  --yellow-bg: #f7efdd;
-  --yellow-border: #e2cf9f;
-  --red-bg: #f6e9e6;
-  --red-border: #e3c9c3;
-  --serif: "Cormorant Garamond", Garamond, Georgia, serif;
-  --card-shadow: 0 1px 2px rgb(60 45 20 / 0.06), 0 8px 20px -12px rgb(60 45 20 / 0.25);
+  --tile-gray-mid: #ffffff;
+  --tile-gray-dark: #ffffff;
+  --blue: #111111;         /* links are black and underlined */
+  --purple: #ff2d87;
+  --yellow: #ff5f00;
+  --red: #ff2d87;
+  --label-bg: #ffffff;
+  --label-text: #111111;
+  --yellow-bg: #fff8d6;
+  --yellow-border: #111111;
+  --red-bg: #fff0f6;
+  --red-border: #ff2d87;
+  --serif: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --card-shadow: none;
+  /* A lightning bolt (yellow with a black outline) for the main action buttons. */
+  --bolt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 2 5 13.5h6L9.5 22 19 10h-6.2z' fill='%23ffe14d' stroke='%23111' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
   --accent: var(--charcoal);
-  --on-accent: #f6f2ea;
+  --on-accent: #ffffff;
   color-scheme: light;
 }
 
@@ -53,19 +49,19 @@ body {
   font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* A stone bar with a hairline under it. */
+/* A white bar with a black line under it. */
 header {
   --accent: var(--blue);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   background: var(--bg);
   color: var(--text);
 }
 
-h1 { margin: 0; color: var(--text); font-family: var(--serif); font-size: 1.75rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; }
+h1 { margin: 0; color: var(--text); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
 
 /* The logo on the left of the header; the gear on the right opens Settings. */
 .header-start { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -101,8 +97,8 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(80px + env(safe
   display: flex;
   justify-content: center;
   padding: 4px 4px env(safe-area-inset-bottom);
-  border-top: 1px solid var(--border);
-  background: #fbf9f5;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 .tabbar a {
   flex: 1;
@@ -118,7 +114,8 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(80px + env(safe
   font-weight: 500;
   text-decoration: none;
 }
-.tabbar a[aria-current="page"] { color: var(--brass); font-weight: 600; }
+.tabbar a[aria-current="page"] { color: var(--text); font-weight: 700; }
+.tabbar a[aria-current="page"] svg { background: linear-gradient(transparent 62%, var(--hilite) 62%); }
 
 #account { margin-top: 24px; }
 .account-row { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); }
@@ -127,11 +124,11 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(80px + env(safe
 #account-email { font-size: 14px; }
 .signout { padding: 8px 14px; border: 1px solid var(--red); background: none; color: var(--red); }
 
-/* Softly rounded corners on fields and buttons; dots and photos of people are round. */
+/* Slightly rounded corners on fields and buttons; dots and photos of people are round. */
 input, select, textarea, button {
   font: inherit;
   color: inherit;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 /* At least 16px, or iOS Safari zooms in when a field is focused and stays zoomed after you leave
@@ -140,7 +137,7 @@ input, select, textarea {
   font-size: 16px;
   width: 100%;
   padding: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   background: var(--surface);
 }
 
@@ -154,15 +151,29 @@ input[type=date] {
 }
 input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 
+/* Buttons are white with a thin black outline. Selected toggles are filled black. */
 button {
   padding: 10px 16px;
-  border: 0;
-  background: var(--accent);
-  color: var(--on-accent);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
   cursor: pointer;
 }
+button:active { background: #f2f2f2; }
+/* The main actions get a small yellow lightning bolt. */
+.bolt::before, #add button[type=submit]::before, .report-button::before, .primary::before,
+.task .actions button[type=submit]::before, .activity-form button::before, .add-item button::before {
+  content: "";
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 6px;
+  vertical-align: -0.15em;
+  background: var(--bolt) center / contain no-repeat;
+}
 
-button.link { background: none; color: var(--blue); padding: 4px; }
+button.link { border: 0; background: none; color: var(--blue); padding: 4px; text-decoration: underline; text-underline-offset: 3px; }
 button.danger { background: none; color: var(--red); border: 1px solid var(--red); }
 
 label { display: block; font-size: 0.85rem; color: var(--muted); }
@@ -197,14 +208,14 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .filters #person-filter { flex-basis: 100%; }
 .filters #person-filter[hidden] { display: none; }
 
-.segmented { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-.segmented button { background: none; color: var(--text); padding: 8px 12px; }
+.segmented { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.segmented button { border: 0; border-radius: 0; background: none; color: var(--text); padding: 8px 12px; }
 .segmented button.active { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
 /* Personal | Work, at the top of the Tasks screen. */
 .mode-row { display: flex; gap: 8px; margin-bottom: 14px; }
-.mode-switch { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--border); }
-.mode-switch button { height: 40px; padding: 0; background: var(--surface); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; }
+.mode-switch { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.mode-switch button { height: 38px; padding: 0; border: 0; border-radius: 0; background: var(--surface); color: var(--text); font-size: 15px; }
 .mode-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 800; }
 /* Work mode uses the same colors as Personal; it only adds the category picker. */
 .task-category-select { margin-bottom: 8px; border: 1px solid var(--charcoal); }
@@ -212,12 +223,11 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .category-hint { margin: 6px 0 0; font-size: 0.85rem; color: var(--charcoal); }
 #add button[type=submit]:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
 
-/* The list sits on a white card that runs to the screen edges. */
-#list { list-style: none; margin: 0 -16px; padding: 0 16px; border-radius: 10px; background: var(--surface); }
+#list { list-style: none; margin: 0; padding: 0; }
 #list:empty { display: none; }
 /* "Due today" at the top of the list, and "Everything else" below it. */
-#list .list-heading { padding: 12px 0 4px; font-size: 0.68rem; font-weight: 600; color: var(--brass); text-transform: uppercase; letter-spacing: 0.2em; }
-#list .list-heading.is-today { margin: 0 -16px; padding: 12px 16px 8px; border-bottom: 1px solid var(--border); color: var(--red); font-size: 0.75rem; }
+#list .list-heading { padding: 14px 0 4px; font-size: 0.72rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.1em; }
+#list .list-heading.is-today { margin: 0; padding: 14px 0 6px; border-bottom: 2px solid var(--pink); color: var(--text); }
 #list .list-heading:first-child:not(.is-today) { padding-top: 4px; }
 
 .task { border-bottom: 1px solid var(--border); }
@@ -225,10 +235,11 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 /* A work task with no activity for a week: days since, on the far right. */
 .task .quiet { flex: none; display: grid; justify-items: center; padding: 2px 6px; border: 1px solid var(--border); background: var(--bg); color: var(--orange-text); font-size: 0.65rem; line-height: 1.2; text-align: center; }
 .task .quiet b { font-size: 0.9rem; }
-.task .done { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--brass); }
+.task .done { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--text); }
 .task .open {
   flex: 1;
   min-width: 0;
+  border: 0;
   background: none;
   color: var(--text);
   text-align: left;
@@ -243,13 +254,14 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .task .meta .overdue { color: var(--red); }
 .task .meta .high { color: var(--red); }
 /* A work task's category, and the NEW mark on a task added in the last hour. */
-.task .meta .category { display: inline-block; max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; padding: 0 7px; background: var(--surface); color: var(--text); font-weight: 600; }
+.task .meta .category { display: inline-block; max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; padding: 0 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; }
 .task .meta .category.none { background: var(--surface); color: var(--muted); font-weight: 400; font-style: italic; }
-.task .meta .new { padding: 0 7px; background: var(--purple); color: var(--on-accent); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.02em; text-transform: uppercase; }
-.task.is-new { margin: 0 -16px; padding: 0 16px; background: #f6f1fa; box-shadow: inset 4px 0 0 var(--purple); }
+.task .meta .new { padding: 0 7px; background: var(--pink); color: #ffffff; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.02em; text-transform: uppercase; }
+.task.is-new { margin: 0 -16px; padding: 0 16px; background: none; box-shadow: inset 4px 0 0 var(--pink); }
 /* Who a task is delegated to: a blue label in the list, and in the Delegated to field. */
 .task .meta .who, .tag-label.who {
-  padding: 0 7px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
   background: var(--label-bg);
   color: var(--label-text);
   font-weight: 600;
@@ -371,7 +383,7 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 #settings .section-title { margin-top: 0; }
 #settings > .muted { margin: 0 0 12px; font-size: 0.9rem; }
 #settings-status { margin-bottom: 12px; }
-.section-title { margin: 28px 0 4px; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2em; color: var(--brass); }
+.section-title { margin: 28px 0 4px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text); }
 
 .workout-form { display: grid; gap: 16px; }
 .field { display: grid; gap: 6px; }
@@ -450,7 +462,7 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
   border-bottom: 1px solid var(--border);
 }
 .config-items li:last-child { border-bottom: 0; }
-.config-items .remove { width: 44px; height: 44px; padding: 0; background: none; color: var(--red); font-size: 1.4rem; }
+.config-items .remove { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--red); font-size: 1.4rem; }
 .add-item button { padding: 0 16px; }
 .danger-link { justify-self: start; color: var(--red) !important; font-size: 0.85rem; }
 
@@ -677,7 +689,7 @@ body.viewer-open { overflow: hidden; }
   color: var(--accent);
   font-size: 0.9rem;
 }
-.tag-label button { width: 30px; height: 30px; padding: 0; background: none; color: inherit; font-size: 1.05rem; }
+.tag-label button { width: 30px; height: 30px; padding: 0; border: 0; background: none; color: inherit; font-size: 1.05rem; }
 .tag-toggle {
   display: flex;
   align-items: center;
@@ -685,6 +697,7 @@ body.viewer-open { overflow: hidden; }
   margin-left: auto;
   min-height: 32px;
   padding: 0 6px;
+  border: 0;
   background: none;
   color: var(--muted);
   font-size: 0.95rem;
@@ -724,7 +737,7 @@ body.viewer-open { overflow: hidden; }
 #projects-view { display: grid; gap: 12px; }
 #projects-view[hidden] { display: none; }
 #projects-view h2 { margin: 0; font-size: 15px; }
-.projects-head h2 { margin: 0; font-family: var(--serif); font-size: 1.7rem; font-weight: 700; }
+.projects-head h2 { margin: 0; font-size: 1.35rem; font-weight: 700; }
 .projects-head { display: flex; justify-content: space-between; align-items: baseline; }
 .projects-head a { font-size: 14px; color: var(--blue); text-decoration: none; }
 .project-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -736,23 +749,23 @@ body.viewer-open { overflow: hidden; }
   min-width: 0;
   min-height: 92px;
   padding: 10px 12px;
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   background: var(--tile-gray);
-  box-shadow: var(--card-shadow);
   color: var(--text);
   text-align: left;
   text-decoration: none;
 }
-/* White cards; a project that needs you is tinted amber with a fine amber edge, a blocked one garnet. */
-.project-tile.needs_attention { background: var(--tile-gray-mid); box-shadow: inset 0 0 0 1px var(--yellow-border), var(--card-shadow); }
-.project-tile.blocked { background: var(--tile-gray-dark); box-shadow: inset 0 0 0 1px var(--red-border), var(--card-shadow); }
-.project-name { display: block; font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+/* Outlined white cards; a project that needs you gets an orange bar on the left, a blocked one a hot pink bar. */
+.project-tile.needs_attention { box-shadow: inset 5px 0 0 var(--orange); }
+.project-tile.blocked { box-shadow: inset 5px 0 0 var(--pink); }
+.project-name { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .project-category {
   display: inline-block;
   max-width: 100%;
   margin-top: 3px;
-  padding: 0 7px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
   background: var(--label-bg);
   color: var(--label-text);
   font-size: 12px;
@@ -771,7 +784,7 @@ body.viewer-open { overflow: hidden; }
 .tile-updated.is-quiet b { color: var(--orange-text); }
 .tile-updated.is-today { max-width: 52px; background: none; color: var(--muted); font-weight: 500; }
 .project-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--muted); }
-.tile-exec { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; padding: 1px 7px; background: var(--label-bg); color: var(--label-text); font-weight: 600; white-space: nowrap; }
+.tile-exec { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; padding: 0 6px; border: 1px solid var(--border); background: var(--label-bg); color: var(--label-text); font-weight: 600; white-space: nowrap; }
 .project-note { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .project-note.own-line { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
 /* What a blocked project is waiting on: on its tile, its page and the report. */
@@ -796,7 +809,7 @@ body.viewer-open { overflow: hidden; }
 #project-page[hidden] { display: none; }
 #project-page.is-loading:not(.is-new) > * { visibility: hidden; }
 .project-details { display: grid; gap: 10px; }
-.page-name input { padding: 6px 8px; margin: 0 -8px; width: calc(100% + 16px); border-color: transparent; background: none; font-family: var(--serif); font-size: 1.6rem; font-weight: 700; }
+.page-name input { padding: 6px 8px; margin: 0 -8px; width: calc(100% + 16px); border-color: transparent; background: none; font-size: 1.35rem; font-weight: 700; }
 .page-name input:hover, .page-name input:focus { border-color: var(--border); background: var(--bg); }
 #project-page.is-new .page-name input { border-color: var(--border); }
 .page-fields { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; }
@@ -831,7 +844,7 @@ body.viewer-open { overflow: hidden; }
 .log-text a { color: var(--blue); overflow-wrap: anywhere; }
 .notes-status { display: block; min-height: 1.2em; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .activity { display: grid; gap: 8px; }
-.activity h3 { margin: 0; font-family: var(--serif); font-size: 1.3rem; font-weight: 700; }
+.activity h3 { margin: 0; font-size: 1.05rem; }
 .activity-form { display: flex; gap: 8px; align-items: flex-end; }
 .activity-form textarea { flex: 1; resize: none; line-height: 1.35; }
 .activity-form button { height: 44px; padding: 0 16px; }
@@ -840,7 +853,7 @@ body.viewer-open { overflow: hidden; }
 .log-when { padding-top: 1px; font-size: 12px; color: var(--muted); }
 .log-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .activity-log li.auto .log-text { color: var(--muted); font-style: italic; }
-.log-remove { width: 32px; height: 32px; margin: -6px -4px 0 0; padding: 0; background: none; color: var(--muted); font-size: 1.1rem; }
+.log-remove { width: 32px; height: 32px; margin: -6px -4px 0 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1.1rem; }
 
 /* ---------- leadership report ---------- */
 
@@ -851,9 +864,10 @@ body.viewer-open { overflow: hidden; }
   gap: 8px;
   height: 46px;
   margin: 4px 0 14px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--on-accent);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
@@ -875,7 +889,7 @@ body.viewer-open { overflow: hidden; }
 .report-pick-tools { display: flex; gap: 16px; margin-bottom: 2px; font-size: 0.9rem; }
 .report-pick-tools .link { padding: 6px 0; }
 .report-explain { margin: 0; font-size: 0.85rem; line-height: 1.4; }
-.report-write { height: 50px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; }
+.report-write { height: 50px; font-weight: 700; }
 .report-busy { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 48px 0; color: var(--muted); }
 
 .report-for-you { margin-bottom: 14px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--yellow) 40%, transparent); background: var(--yellow-bg); color: var(--text); font-size: 0.9rem; line-height: 1.4; }
@@ -901,7 +915,7 @@ body.viewer-open { overflow: hidden; }
 .report-slide-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .report-actions { display: flex; gap: 8px; margin-top: 16px; }
 .report-actions button { height: 48px; flex: 1; font-weight: 600; }
-.report-actions .primary { flex: 2; font-weight: 900; font-style: italic; text-transform: uppercase; }
+.report-actions .primary { flex: 2; font-weight: 700; }
 .report-actions .secondary { border: 1px solid var(--border); background: none; color: var(--text); }
 
 /* ---------- saved reports ---------- */
@@ -952,7 +966,7 @@ body.viewer-open { overflow: hidden; }
 #ideas { display: grid; gap: 10px; }
 #ideas[hidden] { display: none; }
 .ideas-head { display: flex; justify-content: flex-end; align-items: center; }
-.idea-new { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 0.9rem; text-decoration: none; }
+.idea-new { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
 .ideas-list { margin: 0; padding: 0; list-style: none; }
 .ideas-list a { display: grid; gap: 3px; padding: 12px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
 .ideas-list li.is-new { margin: 0 -16px; padding: 0 16px; background: var(--surface); box-shadow: inset 4px 0 0 var(--purple); }
@@ -1067,7 +1081,7 @@ ul.checklist > li[data-checked="true"] { color: var(--muted); text-decoration: l
 ul.checklist > li[data-checked="true"]::before { border-color: var(--charcoal); background: var(--charcoal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 14px no-repeat; }
 
 /* Shown above the list when nothing is overdue or due today. */
-.all-clear { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; padding: 12px 14px; border-radius: 10px; background: var(--surface); box-shadow: var(--card-shadow); color: var(--brass); }
+.all-clear { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--text); }
 .all-clear[hidden] { display: none; }
 .all-clear svg { flex: none; }
 .all-clear div { display: grid; gap: 2px; }
@@ -1083,7 +1097,7 @@ ul.checklist > li[data-checked="true"]::before { border-color: var(--charcoal); 
 
 /* ---------- the assistant (assistant.js) ---------- */
 
-/* Ask: a slate circle with brass stars, floating above the tab bar on every screen. */
+/* Ask: a white circle with a black outline and orange stars, floating above the tab bar on every screen. */
 .ask-button {
   position: fixed;
   right: 16px;
@@ -1096,19 +1110,19 @@ ul.checklist > li[data-checked="true"]::before { border-color: var(--charcoal); 
   height: 52px;
   padding: 0;
   border-radius: 50%;
-  background: var(--charcoal);
-  border: 0;
-  color: #d8b46a;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  color: var(--orange);
   box-shadow: 0 6px 16px rgb(0 0 0 / 0.18), 0 2px 4px rgb(0 0 0 / 0.12);
 }
 .ask-button:active { transform: scale(0.94); box-shadow: 0 3px 8px rgb(0 0 0 / 0.18); }
 /* Room under the last thing on a screen, so the button never covers it. */
 body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 
-.ask-sheet .sheet-body { --accent: var(--purple); gap: 12px; max-height: 92dvh; }
+.ask-sheet .sheet-body { --accent: var(--charcoal); gap: 12px; max-height: 92dvh; }
 .ask-sheet h3 .muted { font-size: 0.85rem; font-weight: 400; }
 .ask-head-actions { display: flex; align-items: center; gap: 4px; }
-.ask-close { width: 44px; height: 44px; padding: 0; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; }
+.ask-close { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; }
 
 .ask-said { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ask-said:empty { display: none; }
@@ -1133,7 +1147,7 @@ body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 .ask-text { font-size: 0.95rem; }
 .ask-field del { color: var(--red); }
 .ask-field ins { color: var(--charcoal); font-weight: 600; text-decoration: none; }
-.ask-submit { min-height: 48px; background: var(--charcoal); font-weight: 700; }
+.ask-submit { min-height: 48px; font-weight: 700; }
 .ask-submit:disabled { opacity: 0.5; }
 
 .ask-question { display: grid; gap: 8px; }
@@ -1145,10 +1159,11 @@ body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 .ask-form textarea { margin: 0; resize: vertical; }
 .ask-form textarea:focus { outline: 2px solid var(--purple); outline-offset: -1px; }
 .ask-actions { display: flex; gap: 8px; }
-.ask-send { flex: 1; min-height: 48px; background: var(--purple); font-weight: 700; }
-.ask-send.secondary-outline { border: 1px solid var(--purple); background: var(--bg); color: var(--purple); }
+.ask-send { flex: 1; min-height: 48px; font-weight: 700; }
+.ask-send::before { content: ""; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 6px; vertical-align: -0.15em; background: var(--bolt) center / contain no-repeat; }
+.ask-send.secondary-outline { border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 .ask-send:disabled { opacity: 0.6; }
-.ask-mic { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 1px solid var(--border); background: var(--surface); color: var(--purple); }
+.ask-mic { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
 .ask-mic.listening { border-color: var(--red); background: var(--red); color: var(--on-accent); animation: ask-pulse 1.4s ease-in-out infinite; }
 @keyframes ask-pulse { 50% { box-shadow: 0 0 0 6px var(--red-border); } }
 @media (prefers-reduced-motion: reduce) { .ask-mic.listening { animation: none; } }
@@ -1156,7 +1171,7 @@ body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 
 .ask-examples { display: grid; gap: 6px; }
 .ask-examples-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.ask-example { padding: 10px 12px; background: var(--surface); color: var(--text); text-align: left; font-size: 0.9rem; }
+.ask-example { padding: 10px 12px; border-color: var(--border); font-weight: 400; background: var(--surface); color: var(--text); text-align: left; font-size: 0.9rem; }
 .ask-note { margin: 0; font-size: 0.8rem; }
 
 /* After Submit: what was done, with Undo. Unlike the toast, it takes taps. */
