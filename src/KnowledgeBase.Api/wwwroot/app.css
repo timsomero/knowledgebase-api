@@ -1,38 +1,46 @@
-/* One theme: deep-sea stickers. A charcoal background with white-outlined, rounded "sticker" cards, Lumin
-   lime for the main buttons, the Personal side and the screen name, and a sticker color for each meaning:
-   amber for needs attention, ruby for overdue and blocked, cyan for links and labels, purple for NEW and
-   jade for on track. Labels and headings are set in a monospace face, like the sticker captions.
-   (The names --charcoal and --orange are kept from earlier themes: --charcoal is now the lime accent and
+/* One theme: stone and brass. A warm greige background, white cards with soft shadows, a deep slate for the
+   main buttons and the Personal side, and brass for the small details (section titles, the active tab, the
+   logo ring, checked boxes). The screen name, project names and page titles are set in Cormorant Garamond
+   (fonts/, self-hosted so it works offline); everything else is the system sans-serif. Status colors are
+   muted: amber for needs attention, garnet for overdue and blocked, slate gray for on track, ink blue for links.
+   (The names --charcoal and --orange are kept from earlier themes: --charcoal is the slate accent and
    --orange the amber.) */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("fonts/cormorant-garamond.woff2") format("woff2");
+}
 :root {
-  --bg: #16181c;
-  --surface: #1f2227;
-  --text: #f1f2f4;
-  --muted: #9ea4ad;
-  --border: #383d45;
-  --sticker: #e8eaed;      /* the white outline of a sticker card */
-  --lime: #c6e64a;         /* Lumin */
-  --charcoal: var(--lime); /* main buttons, Personal, checked boxes */
-  --orange: #f5b83d;       /* amber: needs attention, the Ask stars, note logs */
-  --orange-text: #f5b83d;
-  --jade: #5bdb6b;         /* on track */
-  --tile-gray: #1f2227;
-  --tile-gray-mid: #2a261b; /* needs attention: an amber tint */
-  --tile-gray-dark: #2e1d1c; /* blocked: a ruby tint */
-  --blue: #5cc8ec;         /* cyan: links */
-  --purple: #b26cf2;       /* NEW */
-  --yellow: #f5b83d;
-  --red: #f2554a;          /* ruby */
-  --label-bg: #1c333d;     /* category, person and Exec update labels */
-  --label-text: #7fd6f2;
-  --yellow-bg: #2a261b;
-  --yellow-border: #6b5523;
-  --red-bg: #2e1d1c;
-  --red-border: #7a3330;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --bg: #efebe4;           /* stone */
+  --surface: #ffffff;      /* cards */
+  --text: #23262b;
+  --muted: #8a8378;
+  --border: #ddd5c8;
+  --brass: #a9823a;
+  --charcoal: #2a2f3a;     /* slate: main buttons, Personal, the Ask button */
+  --orange: #b8862b;       /* amber: needs attention, note logs */
+  --orange-text: #9c6f1e;
+  --jade: #5c6b7a;         /* on track: slate gray, never green */
+  --tile-gray: #ffffff;
+  --tile-gray-mid: #fffaf0; /* needs attention: an amber tint */
+  --tile-gray-dark: #fff6f4; /* blocked: a garnet tint */
+  --blue: #2f4a6d;         /* ink blue: links */
+  --purple: #6e4c8f;       /* NEW */
+  --yellow: #b8862b;
+  --red: #8e2f2f;          /* garnet */
+  --label-bg: #f3eee5;     /* category, person and Exec update labels */
+  --label-text: #6d6455;
+  --yellow-bg: #f7efdd;
+  --yellow-border: #e2cf9f;
+  --red-bg: #f6e9e6;
+  --red-border: #e3c9c3;
+  --serif: "Cormorant Garamond", Garamond, Georgia, serif;
+  --card-shadow: 0 1px 2px rgb(60 45 20 / 0.06), 0 8px 20px -12px rgb(60 45 20 / 0.25);
   --accent: var(--charcoal);
-  --on-accent: #16181c;
-  color-scheme: dark;
+  --on-accent: #f6f2ea;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -45,7 +53,7 @@ body {
   font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* A dark bar with a line under it. */
+/* A stone bar with a hairline under it. */
 header {
   --accent: var(--blue);
   display: flex;
@@ -53,11 +61,11 @@ header {
   justify-content: space-between;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--bg);
   color: var(--text);
 }
 
-h1 { margin: 0; color: var(--lime); font-family: var(--mono); font-size: 1.3rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+h1 { margin: 0; color: var(--text); font-family: var(--serif); font-size: 1.75rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; }
 
 /* The logo on the left of the header; the gear on the right opens Settings. */
 .header-start { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -94,7 +102,7 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(80px + env(safe
   justify-content: center;
   padding: 4px 4px env(safe-area-inset-bottom);
   border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: #fbf9f5;
 }
 .tabbar a {
   flex: 1;
@@ -106,14 +114,11 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(80px + env(safe
   gap: 3px;
   min-height: 52px;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  font-weight: 500;
   text-decoration: none;
 }
-.tabbar a[aria-current="page"] { color: var(--accent); }
+.tabbar a[aria-current="page"] { color: var(--brass); font-weight: 600; }
 
 #account { margin-top: 24px; }
 .account-row { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); }
@@ -122,11 +127,11 @@ main { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(80px + env(safe
 #account-email { font-size: 14px; }
 .signout { padding: 8px 14px; border: 1px solid var(--red); background: none; color: var(--red); }
 
-/* Square corners everywhere; only dots and photos of people are round. */
+/* Softly rounded corners on fields and buttons; dots and photos of people are round. */
 input, select, textarea, button {
   font: inherit;
   color: inherit;
-  border-radius: 0;
+  border-radius: 8px;
 }
 
 /* At least 16px, or iOS Safari zooms in when a field is focused and stays zoomed after you leave
@@ -136,7 +141,7 @@ input, select, textarea {
   width: 100%;
   padding: 10px;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface);
 }
 
 /* iOS Safari gives date inputs a native minimum width and a different height,
@@ -192,14 +197,14 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .filters #person-filter { flex-basis: 100%; }
 .filters #person-filter[hidden] { display: none; }
 
-.segmented { display: flex; border: 1px solid var(--border); overflow: hidden; }
+.segmented { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .segmented button { background: none; color: var(--text); padding: 8px 12px; }
 .segmented button.active { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
 /* Personal | Work, at the top of the Tasks screen. */
 .mode-row { display: flex; gap: 8px; margin-bottom: 14px; }
-.mode-switch { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mode-switch button { height: 40px; padding: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.04em; }
+.mode-switch { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--border); }
+.mode-switch button { height: 40px; padding: 0; background: var(--surface); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; }
 .mode-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 800; }
 /* Work mode uses the same colors as Personal; it only adds the category picker. */
 .task-category-select { margin-bottom: 8px; border: 1px solid var(--charcoal); }
@@ -207,10 +212,12 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .category-hint { margin: 6px 0 0; font-size: 0.85rem; color: var(--charcoal); }
 #add button[type=submit]:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
 
-#list { list-style: none; margin: 0; padding: 0; }
+/* The list sits on a white card that runs to the screen edges. */
+#list { list-style: none; margin: 0 -16px; padding: 0 16px; border-radius: 10px; background: var(--surface); }
+#list:empty { display: none; }
 /* "Due today" at the top of the list, and "Everything else" below it. */
-#list .list-heading { padding: 12px 0 4px; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-#list .list-heading.is-today { margin: 0 -16px; padding: 8px 16px; border-top: 1px solid var(--red-border); border-bottom: 1px solid var(--red-border); background: var(--red-bg); color: var(--red); font-size: 0.85rem; }
+#list .list-heading { padding: 12px 0 4px; font-size: 0.68rem; font-weight: 600; color: var(--brass); text-transform: uppercase; letter-spacing: 0.2em; }
+#list .list-heading.is-today { margin: 0 -16px; padding: 12px 16px 8px; border-bottom: 1px solid var(--border); color: var(--red); font-size: 0.75rem; }
 #list .list-heading:first-child:not(.is-today) { padding-top: 4px; }
 
 .task { border-bottom: 1px solid var(--border); }
@@ -218,7 +225,7 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 /* A work task with no activity for a week: days since, on the far right. */
 .task .quiet { flex: none; display: grid; justify-items: center; padding: 2px 6px; border: 1px solid var(--border); background: var(--bg); color: var(--orange-text); font-size: 0.65rem; line-height: 1.2; text-align: center; }
 .task .quiet b { font-size: 0.9rem; }
-.task .done { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+.task .done { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--brass); }
 .task .open {
   flex: 1;
   min-width: 0;
@@ -239,7 +246,7 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .task .meta .category { display: inline-block; max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; padding: 0 7px; background: var(--surface); color: var(--text); font-weight: 600; }
 .task .meta .category.none { background: var(--surface); color: var(--muted); font-weight: 400; font-style: italic; }
 .task .meta .new { padding: 0 7px; background: var(--purple); color: var(--on-accent); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.02em; text-transform: uppercase; }
-.task.is-new { margin: 0 -16px; padding: 0 16px; background: var(--surface); box-shadow: inset 4px 0 0 var(--purple); }
+.task.is-new { margin: 0 -16px; padding: 0 16px; background: #f6f1fa; box-shadow: inset 4px 0 0 var(--purple); }
 /* Who a task is delegated to: a blue label in the list, and in the Delegated to field. */
 .task .meta .who, .tag-label.who {
   padding: 0 7px;
@@ -364,7 +371,7 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 #settings .section-title { margin-top: 0; }
 #settings > .muted { margin: 0 0 12px; font-size: 0.9rem; }
 #settings-status { margin-bottom: 12px; }
-.section-title { margin: 28px 0 4px; font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.section-title { margin: 28px 0 4px; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2em; color: var(--brass); }
 
 .workout-form { display: grid; gap: 16px; }
 .field { display: grid; gap: 6px; }
@@ -409,7 +416,7 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .form-actions { gap: 10px; }
 .form-actions button { flex: 1; height: 48px; font-weight: 600; }
 .form-actions .primary { flex: 2; }
-#log-form .primary { min-height: 50px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; }
+#log-form .primary { min-height: 50px; font-weight: 600; letter-spacing: 0.01em; }
 
 .workout-list { list-style: none; margin: 0; padding: 0; }
 .workout-list a {
@@ -717,6 +724,7 @@ body.viewer-open { overflow: hidden; }
 #projects-view { display: grid; gap: 12px; }
 #projects-view[hidden] { display: none; }
 #projects-view h2 { margin: 0; font-size: 15px; }
+.projects-head h2 { margin: 0; font-family: var(--serif); font-size: 1.7rem; font-weight: 700; }
 .projects-head { display: flex; justify-content: space-between; align-items: baseline; }
 .projects-head a { font-size: 14px; color: var(--blue); text-decoration: none; }
 .project-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -728,17 +736,18 @@ body.viewer-open { overflow: hidden; }
   min-width: 0;
   min-height: 92px;
   padding: 10px 12px;
-  border: 1.5px solid var(--sticker);
-  border-radius: 14px;
+  border: 0;
+  border-radius: 10px;
   background: var(--tile-gray);
+  box-shadow: var(--card-shadow);
   color: var(--text);
   text-align: left;
   text-decoration: none;
 }
-/* Sticker cards: a white outline on charcoal; a project that needs you is tinted amber, a blocked one ruby. */
-.project-tile.needs_attention { border-color: var(--orange); background: var(--tile-gray-mid); }
-.project-tile.blocked { border-color: var(--red); background: var(--tile-gray-dark); }
-.project-name { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+/* White cards; a project that needs you is tinted amber with a fine amber edge, a blocked one garnet. */
+.project-tile.needs_attention { background: var(--tile-gray-mid); box-shadow: inset 0 0 0 1px var(--yellow-border), var(--card-shadow); }
+.project-tile.blocked { background: var(--tile-gray-dark); box-shadow: inset 0 0 0 1px var(--red-border), var(--card-shadow); }
+.project-name { display: block; font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
 .project-category {
   display: inline-block;
   max-width: 100%;
@@ -756,11 +765,11 @@ body.viewer-open { overflow: hidden; }
 /* Top right of a tile: days since the project's last activity (like a quiet task's square), or a check when it was today. */
 .tile-head { display: flex; align-items: flex-start; gap: 8px; }
 .tile-head > span:first-child { flex: 1; min-width: 0; }
-.tile-updated { flex: none; display: grid; justify-items: center; padding: 2px 6px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 0.65rem; line-height: 1.2; text-align: center; }
+.tile-updated { flex: none; display: grid; justify-items: center; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: var(--bg); color: var(--muted); font-size: 0.65rem; line-height: 1.2; text-align: center; }
 .tile-updated b { font-size: 0.9rem; color: var(--text); }
 .tile-updated.is-quiet { color: var(--orange-text); }
 .tile-updated.is-quiet b { color: var(--orange-text); }
-.tile-updated.is-today { max-width: 52px; border-color: color-mix(in srgb, var(--charcoal) 40%, var(--bg)); background: color-mix(in srgb, var(--charcoal) 10%, var(--bg)); color: var(--charcoal); font-weight: 600; }
+.tile-updated.is-today { max-width: 52px; background: none; color: var(--muted); font-weight: 500; }
 .project-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--muted); }
 .tile-exec { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; padding: 1px 7px; background: var(--label-bg); color: var(--label-text); font-weight: 600; white-space: nowrap; }
 .project-note { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -787,7 +796,7 @@ body.viewer-open { overflow: hidden; }
 #project-page[hidden] { display: none; }
 #project-page.is-loading:not(.is-new) > * { visibility: hidden; }
 .project-details { display: grid; gap: 10px; }
-.page-name input { padding: 6px 8px; margin: 0 -8px; width: calc(100% + 16px); border-color: transparent; background: none; font-size: 1.35rem; font-weight: 700; }
+.page-name input { padding: 6px 8px; margin: 0 -8px; width: calc(100% + 16px); border-color: transparent; background: none; font-family: var(--serif); font-size: 1.6rem; font-weight: 700; }
 .page-name input:hover, .page-name input:focus { border-color: var(--border); background: var(--bg); }
 #project-page.is-new .page-name input { border-color: var(--border); }
 .page-fields { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; }
@@ -822,7 +831,7 @@ body.viewer-open { overflow: hidden; }
 .log-text a { color: var(--blue); overflow-wrap: anywhere; }
 .notes-status { display: block; min-height: 1.2em; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .activity { display: grid; gap: 8px; }
-.activity h3 { margin: 0; font-size: 1.05rem; }
+.activity h3 { margin: 0; font-family: var(--serif); font-size: 1.3rem; font-weight: 700; }
 .activity-form { display: flex; gap: 8px; align-items: flex-end; }
 .activity-form textarea { flex: 1; resize: none; line-height: 1.35; }
 .activity-form button { height: 44px; padding: 0 16px; }
@@ -842,12 +851,11 @@ body.viewer-open { overflow: hidden; }
   gap: 8px;
   height: 46px;
   margin: 4px 0 14px;
+  border-radius: 8px;
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 900;
-  font-style: italic;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-decoration: none;
 }
 .page-goal { display: grid; gap: 4px; margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
@@ -1059,7 +1067,7 @@ ul.checklist > li[data-checked="true"] { color: var(--muted); text-decoration: l
 ul.checklist > li[data-checked="true"]::before { border-color: var(--charcoal); background: var(--charcoal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 14px no-repeat; }
 
 /* Shown above the list when nothing is overdue or due today. */
-.all-clear { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; padding: 12px 14px; border: 1.5px solid var(--sticker); border-radius: 14px; background: var(--surface); color: var(--charcoal); }
+.all-clear { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; padding: 12px 14px; border-radius: 10px; background: var(--surface); box-shadow: var(--card-shadow); color: var(--brass); }
 .all-clear[hidden] { display: none; }
 .all-clear svg { flex: none; }
 .all-clear div { display: grid; gap: 2px; }
@@ -1075,7 +1083,7 @@ ul.checklist > li[data-checked="true"]::before { border-color: var(--charcoal); 
 
 /* ---------- the assistant (assistant.js) ---------- */
 
-/* Ask: a small white circle with fluorescent orange stars, floating above the tab bar on every screen. */
+/* Ask: a slate circle with brass stars, floating above the tab bar on every screen. */
 .ask-button {
   position: fixed;
   right: 16px;
@@ -1088,9 +1096,9 @@ ul.checklist > li[data-checked="true"]::before { border-color: var(--charcoal); 
   height: 52px;
   padding: 0;
   border-radius: 50%;
-  background: var(--surface);
-  border: 1.5px solid var(--sticker);
-  color: var(--orange);
+  background: var(--charcoal);
+  border: 0;
+  color: #d8b46a;
   box-shadow: 0 6px 16px rgb(0 0 0 / 0.18), 0 2px 4px rgb(0 0 0 / 0.12);
 }
 .ask-button:active { transform: scale(0.94); box-shadow: 0 3px 8px rgb(0 0 0 / 0.18); }
