@@ -127,7 +127,7 @@ function renderNotesLinks() {
   }));
 }
 
-// Notes read as text with live links; tapping the text (or Edit) turns them back into the box to type in,
+// Notes read as text with live links; tapping the text, or moving to it (Tab), turns them back into the box to type in,
 // and leaving the box shows the text again. Empty notes go straight to the box.
 function showNotesView() {
   const notes = $('page-notes').value;
@@ -135,13 +135,11 @@ function showNotesView() {
   $('page-notes-view').replaceChildren(...linkified(notes));
   $('page-notes-view').hidden = !reading;
   $('page-notes').hidden = reading;
-  $('page-notes-edit').hidden = !reading;
 }
 
 function editNotes() {
   const box = $('page-notes');
   $('page-notes-view').hidden = true;
-  $('page-notes-edit').hidden = true;
   box.hidden = false;
   box.focus();
   box.setSelectionRange(box.value.length, box.value.length);
@@ -151,22 +149,24 @@ $('page-notes-view').addEventListener('click', (e) => {
   if (e.target.closest('a')) return; // a link opens; anywhere else edits
   editNotes();
 });
-$('page-notes-edit').addEventListener('click', editNotes);
+// Focus lands on the text itself only (a link takes its own focus), so tabbing in or tapping text edits.
+$('page-notes-view').addEventListener('focus', editNotes);
+// A link opens without first taking the text into editing (Safari gives the focus to the text, not the link).
+const keepLinkFocus = (e) => { if (e.target.closest('a')) e.preventDefault(); };
+$('page-notes-view').addEventListener('mousedown', keepLinkFocus);
 
-// Links and references: like the notes, read as text with live links until you tap it (or Edit) to type.
+// Links and references: like the notes, read as text with live links until you tap or tab into it to type.
 function showLinksView() {
   const text = $('page-links').value;
   const reading = text.trim().length > 0;
   $('page-links-view').replaceChildren(...linkified(text));
   $('page-links-view').hidden = !reading;
   $('page-links').hidden = reading;
-  $('page-links-edit').hidden = !reading;
 }
 
 function editLinks() {
   const box = $('page-links');
   $('page-links-view').hidden = true;
-  $('page-links-edit').hidden = true;
   box.hidden = false;
   box.focus();
   box.setSelectionRange(box.value.length, box.value.length);
@@ -176,7 +176,8 @@ $('page-links-view').addEventListener('click', (e) => {
   if (e.target.closest('a')) return;
   editLinks();
 });
-$('page-links-edit').addEventListener('click', editLinks);
+$('page-links-view').addEventListener('focus', editLinks);
+$('page-links-view').addEventListener('mousedown', keepLinkFocus);
 
 async function loadProjects() {
   projects = applyPending(await api('/projects'), 'projects');

@@ -139,9 +139,8 @@
         <div class="page-notes">
           <div class="page-notes-head">
             <label for="page-notes">Notes</label>
-            <button type="button" id="page-notes-edit" class="link" hidden>Edit</button>
           </div>
-          <div id="page-notes-view" class="notes-view" hidden></div>
+          <div id="page-notes-view" class="notes-view" tabindex="0" role="textbox" aria-label="Notes" hidden></div>
           <textarea id="page-notes" rows="5" maxlength="10000" spellcheck="true" autocorrect="on" autocapitalize="sentences" placeholder="Scope, contacts, links…"></textarea>
           <span id="page-notes-status" class="notes-status"></span>
         </div>
@@ -152,9 +151,8 @@
         <div class="page-notes">
           <div class="page-notes-head">
             <label for="page-links">Links and references</label>
-            <button type="button" id="page-links-edit" class="link" hidden>Edit</button>
           </div>
-          <div id="page-links-view" class="notes-view" hidden></div>
+          <div id="page-links-view" class="notes-view" tabindex="0" role="textbox" aria-label="Links and references" hidden></div>
           <textarea id="page-links" rows="3" maxlength="10000" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Paste links, document names, ticket numbers…"></textarea>
           <span id="page-links-status" class="notes-status"></span>
         </div>
