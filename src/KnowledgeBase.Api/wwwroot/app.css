@@ -892,9 +892,6 @@ body.viewer-open { overflow: hidden; }
 .report-write { height: 50px; font-weight: 700; }
 .report-busy { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 48px 0; color: var(--muted); }
 
-.report-for-you { margin-bottom: 14px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--yellow) 40%, transparent); background: var(--yellow-bg); color: var(--text); font-size: 0.9rem; line-height: 1.4; }
-.report-for-you-title { margin: 0 0 4px; color: inherit; font-weight: 800; }
-.report-for-you ul { margin: 0; padding-left: 18px; }
 .report-edit-bar { display: flex; justify-content: flex-end; }
 .report-doc { display: grid; gap: 8px; padding: 2px 0 8px; outline: none; }
 .report-doc[contenteditable="true"] { padding: 8px; margin: 0 -8px; box-shadow: 0 0 0 2px var(--accent); }
@@ -907,6 +904,10 @@ body.viewer-open { overflow: hidden; }
 .report-name { margin: 0; font-size: 1.05rem; }
 .report-meta { font-size: 0.8rem; color: var(--muted); }
 .report-line { font-size: 0.95rem; }
+.report-exec { white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-line[data-field="next"] { white-space: pre-line; }
+.report-blocked-list { margin: 0 0 10px; padding-left: 18px; font-size: 0.9rem; }
+.report-blocked-list b { color: var(--red); }
 .report-slide { display: grid; gap: 10px; margin-top: 8px; padding: 12px; border: 1.5px solid var(--accent); }
 .report-slide-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .report-slide-title { margin: 0; font-size: 1rem; }
