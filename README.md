@@ -139,6 +139,8 @@ as tiles; tapping one opens its page with notes and an activity log.
   (`#projects/archived`, linked under the tiles), where each opens with a **Restore** button. They are left out of
   the report picker (and of `POST /projects/report` when `projectIds` is empty) and the Ask assistant only finds
   them when asked to restore one. Archiving or restoring twice changes nothing.
+- `links` (up to 10,000 characters) holds links and references, kept apart from the notes; web addresses in it
+  are clickable on the project page.
 - `goal` (up to 500 characters) is what the project is for, in a sentence; it heads the project in the report.
 - `executiveUpdate` (up to 5,000 characters) is your own wording for the executives' slide. The report shows it
   word for word in its **Update for CV Cloud Tech Slide** section (with its own Copy button); it is never sent

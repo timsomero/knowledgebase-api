@@ -153,6 +153,31 @@ $('page-notes-view').addEventListener('click', (e) => {
 });
 $('page-notes-edit').addEventListener('click', editNotes);
 
+// Links and references: like the notes, read as text with live links until you tap it (or Edit) to type.
+function showLinksView() {
+  const text = $('page-links').value;
+  const reading = text.trim().length > 0;
+  $('page-links-view').replaceChildren(...linkified(text));
+  $('page-links-view').hidden = !reading;
+  $('page-links').hidden = reading;
+  $('page-links-edit').hidden = !reading;
+}
+
+function editLinks() {
+  const box = $('page-links');
+  $('page-links-view').hidden = true;
+  $('page-links-edit').hidden = true;
+  box.hidden = false;
+  box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
+}
+
+$('page-links-view').addEventListener('click', (e) => {
+  if (e.target.closest('a')) return;
+  editLinks();
+});
+$('page-links-edit').addEventListener('click', editLinks);
+
 async function loadProjects() {
   projects = applyPending(await api('/projects'), 'projects');
 }
@@ -294,6 +319,7 @@ async function showProjectPage(id) {
   const adding = id === 'new';
   pageProjectId = adding ? null : id;
   $('page-notes-status').textContent = '';
+  $('page-links-status').textContent = '';
   setStatus($('page-status'), '');
   $('project-page').classList.toggle('is-new', adding);
   $('page-create').hidden = !adding;
@@ -347,6 +373,8 @@ function renderProjectPage(fresh = false) {
     $('page-notes').value = project.notes ?? '';
     renderNotesLinks();
     showNotesView();
+    $('page-links').value = project.links ?? '';
+    showLinksView();
   }
 
   const days = daysSinceActivity(project);
@@ -528,6 +556,34 @@ $('page-notes').addEventListener('blur', () => {
   saveNotes();
 });
 
+// Links and references save the same way as the notes.
+let linksTimer = null;
+async function saveLinks() {
+  clearTimeout(linksTimer);
+  const project = projects.find((p) => p.id === pageProjectId);
+  const links = $('page-links').value;
+  if (!project || (project.links ?? '') === links.trimEnd()) return true;
+  $('page-links-status').textContent = 'Saving…';
+  try {
+    const { item, queued } = await saveItem('projects', 'PATCH', `/projects/${project.id}`, { links: links || null }, project, { quiet: true });
+    replaceProject(item);
+    $('page-links-status').textContent = queued ? 'Saved on this device' : 'Saved';
+    return true;
+  } catch (err) {
+    $('page-links-status').textContent = `Not saved: ${err.message}`;
+    return false;
+  }
+}
+$('page-links').addEventListener('input', () => {
+  clearTimeout(linksTimer);
+  $('page-links-status').textContent = '';
+  linksTimer = setTimeout(saveLinks, 1000);
+});
+$('page-links').addEventListener('blur', () => {
+  showLinksView();
+  saveLinks();
+});
+
 $('activity-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const input = e.target.elements.text;
@@ -545,19 +601,17 @@ $('activity-form').addEventListener('submit', async (e) => {
   }
 });
 
-// Done: saves whatever isn't saved yet (a name, goal, executive update or notes still being typed, text left in
-// the Activity box)
-// and goes back to the board. Anything that fails to save keeps you on the page with its message.
+// Save (one under the links, one at the bottom): saves whatever isn't saved yet (a name, goal, executive
+// update, notes or links still being typed, text left in the Activity box) and goes back to the board. Anything that fails to save keeps you on the page with its message.
 $('page-blocked-reason').addEventListener('change', (e) => saveDetail('blockedReason', e.target.value.trim() || null));
-$('page-done').addEventListener('click', async () => {
+async function saveAndClose(done) {
   if (!pageProjectId) return;
-  const done = $('page-done');
   done.disabled = true;
   try {
     const f = $('project-details').elements;
     const saved = await saveDetail('name', f.name.value.trim()) && await saveDetail('goal', f.goal.value.trim() || null)
       && await saveDetail('executiveUpdate', f.executiveUpdate.value.trimEnd() || null)
-      && await saveDetail('blockedReason', $('page-blocked-reason').value.trim() || null) && await saveNotes();
+      && await saveDetail('blockedReason', $('page-blocked-reason').value.trim() || null) && await saveNotes() && await saveLinks();
     if (!saved) return;
     const entry = $('activity-form').elements.text;
     const text = entry.value.trim();
@@ -571,7 +625,9 @@ $('page-done').addEventListener('click', async () => {
   } finally {
     done.disabled = false;
   }
-});
+}
+$('page-done').addEventListener('click', () => saveAndClose($('page-done')));
+$('page-save-top').addEventListener('click', () => saveAndClose($('page-save-top')));
 
 // Changes made offline have synced: show the board as the server now has it.
 window.addEventListener('outbox-synced', () => { if (!$('projects').hidden) showProjectsBoard(); });

@@ -149,6 +149,16 @@
           <span class="field-label">Links</span>
           <ul id="page-notes-links" class="notes-links" aria-label="Links in the notes"></ul>
         </div>
+        <div class="page-notes">
+          <div class="page-notes-head">
+            <label for="page-links">Links and references</label>
+            <button type="button" id="page-links-edit" class="link" hidden>Edit</button>
+          </div>
+          <div id="page-links-view" class="notes-view" hidden></div>
+          <textarea id="page-links" rows="3" maxlength="10000" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Paste links, document names, ticket numbers…"></textarea>
+          <span id="page-links-status" class="notes-status"></span>
+        </div>
+        <button type="button" id="page-save-top" class="primary page-done">Save</button>
         <section class="activity" aria-labelledby="activity-title">
           <h3 id="activity-title">Activity</h3>
           <form id="activity-form" class="activity-form">
@@ -157,7 +167,7 @@
           </form>
           <ol id="activity-log" class="activity-log"></ol>
         </section>
-        <button type="button" id="page-done" class="primary page-done">Done</button>
+        <button type="button" id="page-done" class="primary page-done">Save</button>
         <div class="page-end-actions">
           <button type="button" id="page-archive" class="link page-archive">Archive project</button>
           <button type="button" id="page-delete" class="link danger-link page-delete">Delete project</button>
