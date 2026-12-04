@@ -71,6 +71,7 @@ public class FirestoreProjectStore(FirestoreDb db) : IProjectStore
         ["goal"] = project.Goal,
         ["executiveUpdate"] = project.ExecutiveUpdate,
         ["blockedReason"] = project.BlockedReason,
+        ["links"] = project.Links,
         ["createdAt"] = Timestamp.FromDateTimeOffset(project.CreatedAt),
         ["updatedAt"] = Timestamp.FromDateTimeOffset(project.UpdatedAt),
         ["archivedAt"] = project.ArchivedAt is { } archivedAt ? Timestamp.FromDateTimeOffset(archivedAt) : null,
@@ -101,6 +102,7 @@ public class FirestoreProjectStore(FirestoreDb db) : IProjectStore
         doc.TryGetValue<string?>("executiveUpdate", out var executiveUpdate);
         doc.TryGetValue<Timestamp?>("archivedAt", out var archivedAt);
         doc.TryGetValue<string?>("blockedReason", out var blockedReason);
+        doc.TryGetValue<string?>("links", out var links);
 
         return new Project(
             Guid.Parse(doc.Id),
@@ -116,6 +118,7 @@ public class FirestoreProjectStore(FirestoreDb db) : IProjectStore
             doc.GetValue<Timestamp>("createdAt").ToDateTimeOffset(),
             doc.GetValue<Timestamp>("updatedAt").ToDateTimeOffset(),
             archivedAt?.ToDateTimeOffset(),
-            blockedReason);
+            blockedReason,
+            links);
     }
 }

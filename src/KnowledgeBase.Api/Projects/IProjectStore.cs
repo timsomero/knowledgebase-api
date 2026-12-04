@@ -13,6 +13,7 @@ public enum ProjectHealth { OnTrack, NeedsAttention, Blocked }
 // the board, the leadership report and the assistant, but keeps everything and can be restored.
 // BlockedReason says what a blocked project is waiting on; it shows (and goes in the report) only while the
 // project is Blocked, and is kept if the health changes so it comes back if the project is blocked again.
+// Links holds links and references, kept apart from the notes (web addresses in it show as links).
 public record Project(
     Guid Id,
     string Name,
@@ -27,7 +28,8 @@ public record Project(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
     DateTimeOffset? ArchivedAt = null,
-    string? BlockedReason = null);
+    string? BlockedReason = null,
+    string? Links = null);
 
 // One line of a project's activity: something you wrote, or (Auto) a change the app recorded, like
 // "Health: On track → Blocked".

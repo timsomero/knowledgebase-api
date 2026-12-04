@@ -53,7 +53,7 @@ A small ASP.NET Core REST API, packaged as a Docker container, intended to run o
 | GET    | `/reports`    | List saved reports, newest first |
 | GET    | `/reports/{id}` | Get one saved report |
 | POST   | `/reports`    | Save a report (as returned by `/projects/report`, with your edits) |
-| POST   | `/reports/docx` | The report (same body) as a Word document: health counts, summary, then each project's area, status, goal, executive update (when filled in), progress and next steps as bullets. The CV Cloud Tech slide section and the notes for you are left out |
+| POST   | `/reports/docx` | The report (same body) as a Word document: health counts (with each blocked project and its reason), summary, then each project's area, status (with the blocked reason), goal, executive update word for word (or else the summary from its notes) and next steps and risks as bullets. The CV Cloud Tech slide section is left out |
 | DELETE | `/reports/{id}` | Delete a saved report |
 | DELETE | `/reports`    | Delete every saved report (`{"deleted": n}`) |
 | GET    | `/ideas`      | List ideas, most recently changed first |
@@ -139,6 +139,8 @@ as tiles; tapping one opens its page with notes and an activity log.
   (`#projects/archived`, linked under the tiles), where each opens with a **Restore** button. They are left out of
   the report picker (and of `POST /projects/report` when `projectIds` is empty) and the Ask assistant only finds
   them when asked to restore one. Archiving or restoring twice changes nothing.
+- `links` (up to 10,000 characters) holds links and references, kept apart from the notes; web addresses in it
+  are clickable on the project page.
 - `goal` (up to 500 characters) is what the project is for, in a sentence; it heads the project in the report.
 - `executiveUpdate` (up to 5,000 characters) is your own wording for the executives' slide. The report shows it
   word for word in its **Update for CV Cloud Tech Slide** section (with its own Copy button); it is never sent
@@ -146,16 +148,16 @@ as tiles; tapping one opens its page with notes and an activity log.
 
 The **Leadership report** button on the board opens `#report`: pick the period and the projects, and
 `POST /projects/report` (`{"days": 14, "projectIds": [...], "today": "2026-10-31"}`, every project not
-archived when `projectIds` is empty) has Claude write each one up for leadership. It cleans the wording, leaves out
-credentials and remarks about people, never invents facts, and suggests a goal when a project has none.
-`forYou` holds notes for you only (a health that doesn't match the notes, a project not updated lately,
-what was left out). The app shows the report to read and edit, then copies it as plain text to paste
+archived when `projectIds` is empty) puts the report together. Each project shows its health (with the
+blocked reason when blocked), its goal, its executive update exactly as written or, when it has none, a
+one-or-two-line `summary` Claude writes from its notes, and its next steps and risks (`next`), taken from
+its notes. A project without notes has neither. The activity log isn't used. Claude also writes the overall
+summary and suggests a goal when a project has none; it never invents facts. The app shows the report to read and edit, then copies it as plain text to paste
 elsewhere, or saves it. Without `ANTHROPIC_API_KEY` the report is put together from the projects as typed
 (`assisted: false`).
 
 **Save** keeps the report, with your edits, in the `reports` collection, so reports can be compared over
-time; each project keeps the health and dates it had that day, and the `forYou` notes are kept too (shown
-on the saved report, never copied out). **Saved reports** (`#reports`, from Settings or the board) lists
+time; each project keeps the health and dates it had that day. **Saved reports** (`#reports`, from Settings or the board) lists
 them newest first to open (`#reports/<id>`), copy or delete, a few at a time or all at once.
 
 ### Ideas

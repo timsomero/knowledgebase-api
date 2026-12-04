@@ -97,6 +97,8 @@ public static class ProjectEndpoints
                     project = project with { Goal = NormalizeGoal(goal?.Deserialize<string>(options)) };
                 if (body.TryGetPropertyValue("executiveUpdate", out var executiveUpdate))
                     project = project with { ExecutiveUpdate = NormalizeNotes(executiveUpdate?.Deserialize<string>(options)) };
+                if (body.TryGetPropertyValue("links", out var links))
+                    project = project with { Links = NormalizeNotes(links?.Deserialize<string>(options)) };
                 if (body.TryGetPropertyValue("blockedReason", out var blockedReason))
                     project = project with { BlockedReason = NormalizeNotes(blockedReason?.Deserialize<string>(options)) };
             }
@@ -197,6 +199,7 @@ public static class ProjectEndpoints
         project.Name.Length is 0 or > MaxNameLength ? $"Give the project a name of up to {MaxNameLength} characters."
         : project.Category.Length == 0 ? "Choose a work category."
         : project.Notes?.Length > MaxNotesLength ? $"Notes can be up to {MaxNotesLength} characters."
+        : project.Links?.Length > MaxNotesLength ? $"Links and references can be up to {MaxNotesLength} characters."
         : project.Goal?.Length > MaxGoalLength ? $"The goal can be up to {MaxGoalLength} characters."
         : project.ExecutiveUpdate?.Length > MaxExecutiveUpdateLength ? $"The executive update can be up to {MaxExecutiveUpdateLength} characters."
         : project.BlockedReason?.Length > MaxBlockedReasonLength ? $"The blocked reason can be up to {MaxBlockedReasonLength} characters."

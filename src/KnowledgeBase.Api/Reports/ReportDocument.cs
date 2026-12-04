@@ -9,13 +9,13 @@ namespace KnowledgeBase.Api.Reports;
 
 // The leadership report as a Word document (.docx), laid out like the owner's own status report:
 //   Work Projects Status Report / the date
-//   Overall Portfolio Health: a bullet per health ("11 On Track")
+//   Overall Portfolio Health: a bullet per health ("11 On Track"), with each blocked project and its reason
 //   Executive Summary
-//   ── then each project: its name, Area, Status (in its color), Target, Goal, Executive Update (word for
-//      word, when there is one), Progress and Next Steps and Risks (a bullet per sentence)
+//   ── then each project: its name, Area, Status (in its color, with the blocked reason when blocked), Target,
+//      Goal, Executive Update (word for word) or else a Summary from its notes, and Next Steps and Risks
+//      (a bullet per line or sentence). Older saved reports also have Progress, kept as they were.
 // The "Update for CV Cloud Tech Slide" section of the report screen is left out of the Word version.
-// A .docx is a zip of a few XML files, so it is written here directly rather than with a library. The notes
-// for you only (ForYou) are never in it.
+// A .docx is a zip of a few XML files, so it is written here directly rather than with a library.
 public static partial class ReportDocument
 {
     private static readonly XNamespace W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -41,7 +41,14 @@ public static partial class ReportDocument
         };
         foreach (var (health, name, _) in Healths)
             if (projects.Count(p => p.Health == health) is var n and > 0)
+            {
                 body.Add(Bullet([Run($"{n} {name}", bold: true)]));
+                if (health == ProjectHealth.Blocked)
+                    foreach (var b in projects.Where(p => p.Health == ProjectHealth.Blocked))
+                        body.Add(Bullet(string.IsNullOrWhiteSpace(b.BlockedReason)
+                            ? [Run(b.Name)]
+                            : [Run($"{b.Name}: "), Run(b.BlockedReason.Trim())], level: 1));
+            }
 
         body.Add(Para([]));
         body.Add(Heading("Executive Summary"));
@@ -54,9 +61,10 @@ public static partial class ReportDocument
             if (!string.IsNullOrWhiteSpace(p.Category))
                 body.Add(Para([Run("Area: ", bold: true), Run(p.Category)]));
             var (_, healthName, color) = Healths.First(h => h.Health == p.Health);
-            body.Add(Para([Run("Status: ", bold: true), Run(healthName, bold: true, color: color)]));
-            if (p.Health == ProjectHealth.Blocked && !string.IsNullOrWhiteSpace(p.BlockedReason))
-                body.Add(Para([Run("Blocked by: ", bold: true), Run(p.BlockedReason)]));
+            var reason = p.Health == ProjectHealth.Blocked && !string.IsNullOrWhiteSpace(p.BlockedReason) ? p.BlockedReason.Trim() : null;
+            body.Add(Para(reason is null
+                ? [Run("Status: ", bold: true), Run(healthName, bold: true, color: color)]
+                : [Run("Status: ", bold: true), Run(healthName, bold: true, color: color), Run($" ({reason})")]));
             if (p.TargetDate is { } target)
                 body.Add(Para([Run("Target: ", bold: true), Run(target.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture))]));
             if (!string.IsNullOrWhiteSpace(p.Goal))
@@ -68,6 +76,11 @@ public static partial class ReportDocument
             {
                 body.Add(Heading("Executive Update"));
                 body.AddRange(Paragraphs(p.ExecutiveUpdate));
+            }
+            else if (!string.IsNullOrWhiteSpace(p.Summary))
+            {
+                body.Add(Heading("Summary"));
+                body.AddRange(Paragraphs(p.Summary));
             }
             Section(body, "Progress", p.Progress);
             Section(body, "Next Steps and Risks", p.Next);
@@ -116,8 +129,8 @@ public static partial class ReportDocument
                 new XElement(W + "spacing", new XAttribute(W + "before", spaceBefore), new XAttribute(W + "after", 40), new XAttribute(W + "line", 276), new XAttribute(W + "lineRule", "auto"))),
             runs);
 
-    private static XElement Bullet(IEnumerable<XElement> runs) =>
-        Para(runs, extra: new XElement(W + "numPr", new XElement(W + "ilvl", new XAttribute(W + "val", 0)), new XElement(W + "numId", new XAttribute(W + "val", 1))));
+    private static XElement Bullet(IEnumerable<XElement> runs, int level = 0) =>
+        Para(runs, extra: new XElement(W + "numPr", new XElement(W + "ilvl", new XAttribute(W + "val", level)), new XElement(W + "numId", new XAttribute(W + "val", 1))));
 
     // A thin line across the page between projects.
     private static XElement Rule() =>
@@ -180,13 +193,21 @@ public static partial class ReportDocument
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
                 <w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
                   <w:abstractNum w:abstractNumId="0">
-                    <w:multiLevelType w:val="singleLevel"/>
+                    <w:multiLevelType w:val="hybridMultilevel"/>
                     <w:lvl w:ilvl="0">
                       <w:start w:val="1"/>
                       <w:numFmt w:val="bullet"/>
                       <w:lvlText w:val="•"/>
                       <w:lvlJc w:val="left"/>
                       <w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>
+                      <w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/></w:rPr>
+                    </w:lvl>
+                    <w:lvl w:ilvl="1">
+                      <w:start w:val="1"/>
+                      <w:numFmt w:val="bullet"/>
+                      <w:lvlText w:val="◦"/>
+                      <w:lvlJc w:val="left"/>
+                      <w:pPr><w:ind w:left="1440" w:hanging="360"/></w:pPr>
                       <w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/></w:rPr>
                     </w:lvl>
                   </w:abstractNum>

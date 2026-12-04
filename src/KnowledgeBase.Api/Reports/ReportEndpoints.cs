@@ -7,7 +7,6 @@ public record SaveReportRequest(
     DateOnly? Date,
     int? Days,
     string? Summary,
-    IReadOnlyList<string>? ForYou,
     IReadOnlyList<ProjectReportItem>? Projects,
     bool? Assisted);
 
@@ -38,8 +37,7 @@ public static class ReportEndpoints
         app.MapPost("/reports", async (SaveReportRequest request, IReportStore store) =>
         {
             var projects = request.Projects ?? [];
-            var forYou = (request.ForYou ?? []).Select(n => n.Trim()).Where(n => n.Length > 0).ToList();
-            var texts = projects.SelectMany(p => new[] { p.Name, p.Category, p.Goal, p.Progress, p.Next, p.ExecutiveUpdate }).Concat(forYou).Append(request.Summary ?? "");
+            var texts = projects.SelectMany(p => new[] { p.Name, p.Category, p.Goal, p.Progress, p.Next, p.ExecutiveUpdate, p.Summary }).Append(request.Summary ?? "");
             if (request.Date is null || request.Days is null or < 1 or > 90 || string.IsNullOrWhiteSpace(request.Summary))
                 return Results.BadRequest(new { error = "A report needs its date, period and summary." });
             if (projects.Count is 0 or > MaxProjects)
@@ -53,7 +51,6 @@ public static class ReportEndpoints
                 request.Date.Value,
                 request.Days.Value,
                 request.Summary.Trim(),
-                forYou,
                 projects.Select(p => p with
                 {
                     Name = p.Name.Trim(),
@@ -63,6 +60,7 @@ public static class ReportEndpoints
                     Next = p.Next?.Trim() ?? "",
                     ExecutiveUpdate = p.ExecutiveUpdate?.TrimEnd() ?? "", // your wording, kept as written
                     BlockedReason = p.BlockedReason?.Trim() ?? "",
+                    Summary = p.Summary?.Trim() ?? "",
                 }).ToList(),
                 request.Assisted ?? false);
             await store.AddAsync(report);

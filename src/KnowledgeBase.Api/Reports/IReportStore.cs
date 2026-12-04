@@ -4,15 +4,13 @@ using KnowledgeBase.Api.Projects;
 namespace KnowledgeBase.Api.Reports;
 
 // A leadership report you saved, as it was on the day (with your edits), so reports can be compared over
-// time. Projects keep the health, dates and names they had then. ForYou holds the notes that were only for
-// you; they are kept with the report but never copied out with it.
+// time. Projects keep the health, dates and names they had then.
 public record SavedReport(
     Guid Id,
     DateTimeOffset SavedAt,
     DateOnly Date,
     int Days,
     string Summary,
-    IReadOnlyList<string> ForYou,
     IReadOnlyList<ProjectReportItem> Projects,
     bool Assisted);
 

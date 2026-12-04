@@ -126,14 +126,6 @@ function reportLine(field, label, text) {
   return [p];
 }
 
-// The notes only for you, above a report.
-function renderForYou(box, notes) {
-  box.hidden = notes.length === 0;
-  const list = el('ul');
-  list.append(...notes.map((note) => el('li', '', note)));
-  box.replaceChildren(el('p', 'report-for-you-title', 'For you, not in the report'), list);
-}
-
 function healthCounts(report) {
   return ['on_track', 'needs_attention', 'blocked']
     .map((health) => ({ health, n: report.projects.filter((p) => p.health === health).length }))
@@ -142,7 +134,26 @@ function healthCounts(report) {
 
 const periodName = (days) => `last ${REPORT_PERIODS[days] ?? `${days} days`}`;
 
-// A report (just written, or saved) into `doc`: its heading, counts, summary and each project.
+// What a blocked project is waiting on, word for word from its page (change it there); empty otherwise.
+const blockedReason = (p) => (p.health === 'blocked' && p.blockedReason?.trim()) || '';
+
+// Under the counts: each blocked project and what it's waiting on.
+function blockedList(report) {
+  const blocked = report.projects.filter((p) => p.health === 'blocked');
+  if (!blocked.length) return [];
+  const list = el('ul', 'report-blocked-list');
+  list.contentEditable = 'false';
+  list.append(...blocked.map((p) => {
+    const li = el('li');
+    li.append(el('b', '', p.name), blockedReason(p) ? `: ${blockedReason(p)}` : '');
+    return li;
+  }));
+  return [list];
+}
+
+// A report (just written, or saved) into `doc`: its heading, counts, summary and each project. Each project
+// shows its executive update word for word (not editable here), or else the summary from its notes, then the
+// next steps and risks from its notes. Progress only appears in older saved reports.
 function renderReportDoc(doc, report) {
   const counts = el('p', 'report-counts');
   counts.append(...healthCounts(report).map((c) => healthBadge(c.health, `${c.n} ${HEALTH_NAME[c.health].toLowerCase()}`)));
@@ -150,6 +161,7 @@ function renderReportDoc(doc, report) {
     el('p', 'report-kicker', `Work projects · ${formatTarget(report.date)}`),
     el('h2', 'report-title', 'Status report'),
     counts,
+    ...blockedList(report),
     el('p', 'report-summary', report.summary),
     ...report.projects.map((p, i) => {
       const section = el('section', 'report-project');
@@ -158,10 +170,18 @@ function renderReportDoc(doc, report) {
       const head = el('div', 'report-project-head');
       head.append(el('h3', 'report-name', p.name), healthBadge(p.health));
       const meta = el('p', 'report-meta', [p.category, p.targetDate && `Target ${formatTarget(p.targetDate)}`].filter(Boolean).join(' · '));
-      // What a blocked project is waiting on, word for word from its page (change it there).
-      const blocked = p.health === 'blocked' && p.blockedReason?.trim() ? [el('p', 'report-blocked', `Blocked by: ${p.blockedReason.trim()}`)] : [];
+      const blocked = blockedReason(p) ? [el('p', 'report-blocked', `Blocked by: ${blockedReason(p)}`)] : [];
       for (const b of blocked) b.contentEditable = 'false';
-      section.append(head, meta, ...blocked, ...reportLine('goal', 'Goal', p.goal), ...reportLine('progress', 'Progress', p.progress), ...reportLine('next', 'Next and risks', p.next));
+      const exec = [];
+      if (p.executiveUpdate?.trim()) {
+        const line = el('p', 'report-line report-exec');
+        line.contentEditable = 'false';
+        line.append(el('b', '', 'Executive update: '), p.executiveUpdate.trim());
+        exec.push(line);
+      }
+      section.append(head, meta, ...blocked, ...reportLine('goal', 'Goal', p.goal), ...exec,
+        ...(exec.length ? [] : reportLine('summary', 'Summary', p.summary)),
+        ...reportLine('progress', 'Progress', p.progress), ...reportLine('next', 'Next steps and risks', p.next));
       return section;
     }),
     ...slideSection(report),
@@ -205,7 +225,6 @@ function slideText(section) {
 }
 
 function renderReport() {
-  renderForYou($('report-for-you'), lastReport.forYou);
   const doc = $('report-doc');
   doc.contentEditable = 'false';
   $('report-edit').textContent = 'Edit';
@@ -251,6 +270,7 @@ function editedReport() {
         ...lastReport.projects[section.dataset.index],
         name: read(section.querySelector('.report-name')),
         goal: field('goal'),
+        summary: field('summary'),
         progress: field('progress'),
         next: field('next'),
       };
@@ -453,7 +473,6 @@ async function showSavedReport(id) {
   $('saved-report').classList.remove('is-loading');
   const at = new Date(report.savedAt);
   $('saved-report-when').textContent = `Saved ${longDate(report.date)} at ${at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
-  renderForYou($('saved-for-you'), report.forYou);
   renderReportDoc($('saved-report-doc'), report);
   openReport = report;
 }

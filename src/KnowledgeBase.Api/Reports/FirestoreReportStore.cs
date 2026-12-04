@@ -28,7 +28,6 @@ public class FirestoreReportStore(FirestoreDb db) : IReportStore
         ["date"] = Day(report.Date),
         ["days"] = report.Days,
         ["summary"] = report.Summary,
-        ["forYou"] = report.ForYou.ToList(),
         ["assisted"] = report.Assisted,
         ["projects"] = report.Projects.Select(p => new Dictionary<string, object?>
         {
@@ -43,6 +42,7 @@ public class FirestoreReportStore(FirestoreDb db) : IReportStore
             ["next"] = p.Next,
             ["executiveUpdate"] = p.ExecutiveUpdate,
             ["blockedReason"] = p.BlockedReason,
+            ["summary"] = p.Summary,
         }).ToList(),
     });
 
@@ -76,7 +76,6 @@ public class FirestoreReportStore(FirestoreDb db) : IReportStore
 
     private static SavedReport ToReport(DocumentSnapshot doc)
     {
-        doc.TryGetValue<List<string>?>("forYou", out var forYou);
         doc.TryGetValue<List<Dictionary<string, object?>>?>("projects", out var projects);
 
         return new SavedReport(
@@ -85,7 +84,6 @@ public class FirestoreReportStore(FirestoreDb db) : IReportStore
             ParseDay(doc.GetValue<string>("date")),
             doc.GetValue<int>("days"),
             doc.GetValue<string>("summary"),
-            forYou ?? [],
             (projects ?? []).Select(p => new ProjectReportItem(
                 Guid.Parse((string)p["id"]!),
                 (string)p["name"]!,
@@ -97,7 +95,8 @@ public class FirestoreReportStore(FirestoreDb db) : IReportStore
                 p.GetValueOrDefault("progress") as string ?? "",
                 p.GetValueOrDefault("next") as string ?? "",
                 p.GetValueOrDefault("executiveUpdate") as string ?? "",
-                p.GetValueOrDefault("blockedReason") as string ?? "")).ToList(),
+                p.GetValueOrDefault("blockedReason") as string ?? "",
+                p.GetValueOrDefault("summary") as string ?? "")).ToList(),
             doc.GetValue<bool>("assisted"));
     }
 }
