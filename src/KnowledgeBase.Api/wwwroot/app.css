@@ -552,40 +552,32 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 @keyframes streak-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes streak-fade-out { to { opacity: 0; } }
 
-/* A save to the database flashes the screen soft pink, and a fluorescent green lightning bolt cracks across it
-   (flashSaved in app.js). The only green in the app, by request. It never takes clicks or taps. */
-.saved-flash {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(255, 182, 213, 0.35) 0%, rgba(255, 140, 190, 0.6) 100%);
-  animation: saved-flash 0.55s ease-out both;
-}
-.saved-flash svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.saved-flash .bolt {
-  fill: none;
-  stroke-linejoin: miter;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  animation: saved-bolt 0.32s steps(1, end) both;
-}
-.saved-flash .bolt-glow { stroke: #39ff14; stroke-width: 24px; opacity: 0.5; filter: blur(8px); }
-.saved-flash .bolt-core { stroke: #39ff14; stroke-width: 7px; }
-.saved-flash .bolt-hot { stroke: #c8ffb4; stroke-width: 2px; }
-.saved-flash .bolt-branch.bolt-core { stroke-width: 3.5px; }
-@keyframes saved-flash { from { opacity: 1; } to { opacity: 0; } }
-/* On, a flicker off, on again, gone: like a real strike. */
+/* A save to the database cracks a sharp fluorescent green lightning bolt across the screen three times, each
+   a new bolt with a hot pink glow around it (flashSaved in app.js). The only green in the app, by request.
+   It never takes clicks or taps; with reduced motion one bolt shows and fades instead of flashing. */
+.saved-flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.saved-flash svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; animation: saved-bolt 0.16s linear forwards; }
+.saved-flash svg:nth-child(2) { animation-delay: 0.2s; }
+.saved-flash svg:nth-child(3) { animation-delay: 0.4s; }
+.saved-flash .bolt { fill: none; stroke-linejoin: miter; stroke-miterlimit: 10; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
+.saved-flash .bolt-glow { stroke: #ff2d87; stroke-width: 18px; opacity: 0.55; filter: blur(5px); }
+.saved-flash .bolt-edge { stroke: #111111; stroke-width: 7px; }
+.saved-flash .bolt-core { stroke: #39ff14; stroke-width: 4px; }
+.saved-flash .bolt-branch.bolt-glow { stroke-width: 10px; }
+.saved-flash .bolt-branch.bolt-edge { stroke-width: 4.5px; }
+.saved-flash .bolt-branch.bolt-core { stroke-width: 2px; }
+/* Snaps on, holds, a quick flicker, gone. */
 @keyframes saved-bolt {
   0% { opacity: 1; }
-  25% { opacity: 0.15; }
-  40% { opacity: 1; }
-  75% { opacity: 0; }
+  45% { opacity: 1; }
+  55% { opacity: 0.3; }
+  65% { opacity: 1; }
+  99% { opacity: 1; }
   100% { opacity: 0; }
 }
+@keyframes saved-bolt-fade { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .saved-flash { animation-duration: 0.4s; }
-  .saved-flash svg { display: none; }
+  .saved-flash svg { animation: saved-bolt-fade 0.5s ease-out both; }
 }
 @keyframes streak-pop {
   0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
