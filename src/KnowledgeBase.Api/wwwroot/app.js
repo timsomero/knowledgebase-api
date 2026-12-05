@@ -126,7 +126,7 @@ function flashSaved() {
 // Ctrl+S (Cmd+S on a Mac) taps the Save button on the screen you're on, instead of the browser saving the page.
 // The form you're typing in comes first (a task being edited, a workout); otherwise the first Save button you
 // can see, one in an open panel ahead of the page. A Save that is greyed out ("Saved ✓") has nothing to do.
-const isSaveButton = (b) => /^save\b/i.test(b.textContent.trim()) && b.getClientRects().length > 0;
+const isSaveButton = (b) => b.id !== 'save-fab' && /^save\b/i.test(b.textContent.trim()) && b.getClientRects().length > 0;
 function findSaveButton() {
   const form = document.activeElement?.closest?.('form');
   const inForm = form && [...form.querySelectorAll('button')].find(isSaveButton);
@@ -140,6 +140,30 @@ document.addEventListener('keydown', (e) => {
   const save = findSaveButton();
   if (save && !save.disabled) save.click();
 });
+
+// The floating Save does the same as Ctrl+S, for the phone. It shows while the screen has a Save to tap
+// (not on a greyed-out "Saved ✓"), checked again whenever the page changes.
+$('save-fab').addEventListener('mousedown', (e) => e.preventDefault()); // keeps focus in the form you're typing in
+$('save-fab').addEventListener('click', () => {
+  const save = findSaveButton();
+  if (save && !save.disabled) save.click();
+});
+let saveFabQueued = false;
+function updateSaveFab() {
+  if (saveFabQueued) return;
+  saveFabQueued = true;
+  requestAnimationFrame(() => {
+    saveFabQueued = false;
+    const save = findSaveButton();
+    const show = !!save && !save.disabled && !save.closest('[role=dialog], [role=alertdialog], .sheet');
+    $('save-fab').hidden = !show;
+    document.body.classList.toggle('has-save-fab', show);
+  });
+}
+new MutationObserver(updateSaveFab).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'class'] });
+window.addEventListener('hashchange', updateSaveFab);
+document.addEventListener('focusin', updateSaveFab);
+updateSaveFab();
 
 function showError(err) {
   $('error').textContent = err ? err.message : '';
