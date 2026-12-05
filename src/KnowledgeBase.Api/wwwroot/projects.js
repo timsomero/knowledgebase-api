@@ -620,6 +620,9 @@ async function saveAndClose(done) {
       replaceProject(await addProjectLog(text));
       entry.value = '';
     }
+    // The saves above are quiet (they also happen as you type), and there may be nothing left to save, so
+    // the button flashes once here: every Save tap shows it worked.
+    flashSaved();
     location.hash = isArchived(projects.find((p) => p.id === pageProjectId) ?? {}) ? '#projects/archived' : '#projects';
   } catch (err) {
     showToast(err.message, 'warn');

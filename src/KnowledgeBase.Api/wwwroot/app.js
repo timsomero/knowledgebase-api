@@ -84,8 +84,8 @@ async function signOut() {
 
 // ---------- API ----------
 
-// Every save (POST, PUT or PATCH) flashes the screen when it works, unless called with quiet: true. The
-// flash is for buttons, so quiet is for saves that happen by themselves: project details and notes saving
+// Every save (POST, PUT or PATCH) flashes the screen when it works, unless called with quiet: true; so does a
+// save kept on the device while offline (outbox.js), and a Save tap with nothing new to save. The flash is for buttons, so quiet is for saves that happen by themselves: project details and notes saving
 // as you type, ticking a task done, the background tidy-up, and writing a report that isn't saved yet.
 async function api(path, { quiet = false, ...options } = {}) {
   // JSON bodies are strings; a FormData body (photo upload) sets its own content type.
@@ -119,41 +119,27 @@ function flashSaved() {
   const flash = document.createElement('div');
   flash.className = 'saved-flash';
   flash.setAttribute('aria-hidden', 'true');
-  const strikes = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 3;
-  flash.innerHTML = Array.from({ length: strikes }, lightningSvg).join('');
-  flash.lastElementChild.addEventListener('animationend', () => flash.remove());
+  flash.addEventListener('animationend', () => flash.remove());
   document.body.append(flash);
 }
 
-// A fresh jagged bolt: from somewhere along the top, zigzagging hard down the screen, with a fork or two.
-// Drawn in a 0-100 box stretched to the screen.
-function lightningSvg() {
-  const rand = (min, max) => min + Math.random() * (max - min);
-  const fmt = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  let x = rand(25, 75);
-  const drift = (x < 50 ? 1 : -1) * rand(1, 3);
-  const main = [[x, -2]];
-  const branches = [];
-  let zig = Math.random() < 0.5 ? -1 : 1;
-  for (let y = -2; y < 102;) {
-    y += rand(4, 9);
-    zig = -zig;
-    x += drift + zig * rand(4, 11);
-    main.push([x, y]);
-    if (branches.length < 2 && y > 15 && y < 70 && Math.random() < 0.25) {
-      const side = -zig;
-      const fork = [[x, y]];
-      let bx = x, by = y;
-      for (let i = 0; i < 4; i++) { bx += side * rand(3, 8) * (i % 2 ? 0.3 : 1); by += rand(3, 7); fork.push([bx, by]); }
-      branches.push(fork);
-    }
-  }
-  const line = (pts, cls) => `<polyline class="bolt ${cls}" points="${fmt(pts)}"/>`;
-  const all = [main, ...branches];
-  // All glows first, then all edges, then all cores, so forks join the main bolt cleanly.
-  const parts = ['bolt-glow', 'bolt-edge', 'bolt-core'].map((c) => all.map((pts, i) => line(pts, c + (i ? ' bolt-branch' : ''))).join(''));
-  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${parts.join('')}</svg>`;
+// Ctrl+S (Cmd+S on a Mac) taps the Save button on the screen you're on, instead of the browser saving the page.
+// The form you're typing in comes first (a task being edited, a workout); otherwise the first Save button you
+// can see, one in an open panel ahead of the page. A Save that is greyed out ("Saved ✓") has nothing to do.
+const isSaveButton = (b) => /^save\b/i.test(b.textContent.trim()) && b.getClientRects().length > 0;
+function findSaveButton() {
+  const form = document.activeElement?.closest?.('form');
+  const inForm = form && [...form.querySelectorAll('button')].find(isSaveButton);
+  if (inForm) return inForm;
+  const all = [...document.querySelectorAll('button')].filter(isSaveButton);
+  return all.find((b) => b.closest('[role=dialog], [role=alertdialog], .sheet')) ?? all[0] ?? null;
 }
+document.addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() !== 's' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+  e.preventDefault();
+  const save = findSaveButton();
+  if (save && !save.disabled) save.click();
+});
 
 function showError(err) {
   $('error').textContent = err ? err.message : '';
@@ -447,7 +433,10 @@ function renderTask(task) {
     const current = tasks.find((t) => t.id === task.id) ?? task;
     const changes = Object.fromEntries(Object.entries(form_).filter(([k, v]) => JSON.stringify(v ?? null) !== JSON.stringify(current[k] ?? null)));
     if (Object.keys(changes).length) updateTask(task.id, changes);
-    else render();
+    else {
+      flashSaved(); // nothing changed, but the tap still shows it's saved
+      render();
+    }
   });
 
   li.querySelector('.delete').addEventListener('click', async () => {

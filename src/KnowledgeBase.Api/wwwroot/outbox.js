@@ -38,6 +38,7 @@ async function sendOrQueue(method, path, body, { quiet = false, after = null } =
   outbox.push({ key: crypto.randomUUID(), at: new Date().toISOString(), method, path, body, after });
   writeOutbox();
   setTimeout(flushOutbox, 3000); // the server may only be waking up
+  if (!quiet && method !== 'DELETE') flashSaved(); // kept on this device counts as saved, so it flashes too
   return { queued: true };
 }
 
