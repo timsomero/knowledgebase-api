@@ -45,6 +45,7 @@ function initGoogle() {
 
 async function showSignIn() {
   signedIn = false;
+  if (typeof stopTicker === 'function') stopTicker();
   clearSavedTasks();
   for (const id of SCREENS) $(id).hidden = true;
   $('tabbar').hidden = true;
@@ -972,6 +973,7 @@ function start(tasksLoaded = false) {
   signedIn = true;
   freshTasks = tasksLoaded;
   route();
+  if (typeof startTicker === 'function') startTicker();
 }
 
 (async function init() {

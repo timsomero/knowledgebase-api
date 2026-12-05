@@ -12,6 +12,7 @@ using KnowledgeBase.Api.Photos;
 using KnowledgeBase.Api.Projects;
 using KnowledgeBase.Api.Reports;
 using KnowledgeBase.Api.Settings;
+using KnowledgeBase.Api.Sports;
 using KnowledgeBase.Api.Tasks;
 using KnowledgeBase.Api.Tv;
 using KnowledgeBase.Api.Workouts;
@@ -120,6 +121,26 @@ else
     builder.Services.AddSingleton<ITvGuideSource, SampleGuideSource>();
 }
 builder.Services.AddSingleton<TvGuideService>();
+
+// Detroit score ticker (Sports/): the Pistons', Red Wings' and Lions' schedules from ESPN's public scoreboard
+// data on Cloud Run; made-up games for local in-memory runs. SPORTS_SOURCE=espn or sample picks one explicitly.
+var sportsSource = builder.Configuration["SPORTS_SOURCE"]
+    ?? (string.IsNullOrWhiteSpace(firestoreProject) ? "sample" : "espn");
+if (sportsSource.Equals("espn", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHttpClient(EspnSportsSource.ClientName, http =>
+    {
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0");
+        http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+        http.Timeout = TimeSpan.FromSeconds(15);
+    });
+    builder.Services.AddSingleton<ISportsSource, EspnSportsSource>();
+}
+else
+{
+    builder.Services.AddSingleton<ISportsSource, SampleSportsSource>();
+}
+builder.Services.AddSingleton<SportsService>();
 
 // Sign-in: the service is public, so the API (/notes, /tasks, /workouts...) needs a signed-in user whose (verified)
 // email is in ALLOWED_EMAILS (comma-separated). That is either:
@@ -280,6 +301,7 @@ api.MapReportEndpoints();
 api.MapIdeaEndpoints();
 api.MapAssistantEndpoints();
 api.MapTvEndpoints();
+api.MapSportsEndpoints();
 
 app.Run();
 
