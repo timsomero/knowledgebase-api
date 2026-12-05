@@ -552,33 +552,16 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 @keyframes streak-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes streak-fade-out { to { opacity: 0; } }
 
-/* A save to the database cracks a sharp fluorescent green lightning bolt across the screen three times, each
-   a new bolt with a hot pink glow around it (flashSaved in app.js). The only green in the app, by request.
-   It never takes clicks or taps; with reduced motion one bolt shows and fades instead of flashing. */
-.saved-flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-.saved-flash svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; animation: saved-bolt 0.16s linear forwards; }
-.saved-flash svg:nth-child(2) { animation-delay: 0.2s; }
-.saved-flash svg:nth-child(3) { animation-delay: 0.4s; }
-.saved-flash .bolt { fill: none; stroke-linejoin: miter; stroke-miterlimit: 10; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
-.saved-flash .bolt-glow { stroke: #ff2d87; stroke-width: 18px; opacity: 0.55; filter: blur(5px); }
-.saved-flash .bolt-edge { stroke: #111111; stroke-width: 7px; }
-.saved-flash .bolt-core { stroke: #39ff14; stroke-width: 4px; }
-.saved-flash .bolt-branch.bolt-glow { stroke-width: 10px; }
-.saved-flash .bolt-branch.bolt-edge { stroke-width: 4.5px; }
-.saved-flash .bolt-branch.bolt-core { stroke-width: 2px; }
-/* Snaps on, holds, a quick flicker, gone. */
-@keyframes saved-bolt {
-  0% { opacity: 1; }
-  45% { opacity: 1; }
-  55% { opacity: 0.3; }
-  65% { opacity: 1; }
-  99% { opacity: 1; }
-  100% { opacity: 0; }
+/* A save to the database flashes the screen gray for half a second (flashSaved in app.js). */
+.saved-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--charcoal);
+  pointer-events: none;
+  animation: saved-flash 0.5s ease-out both;
 }
-@keyframes saved-bolt-fade { from { opacity: 1; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .saved-flash svg { animation: saved-bolt-fade 0.5s ease-out both; }
-}
+@keyframes saved-flash { from { opacity: 0.45; } to { opacity: 0; } }
 @keyframes streak-pop {
   0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
   55% { transform: scale(1.07) rotate(2deg); opacity: 1; }
