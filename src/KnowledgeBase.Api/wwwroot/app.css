@@ -1276,3 +1276,46 @@ body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 .tv-result time { font-weight: 700; font-size: 0.9rem; }
 .tv-result-title { font-weight: 600; }
 .tv-result-meta { grid-column: 2; color: var(--muted); font-size: 0.82rem; }
+
+/* ---------- score ticker (sports.js) ---------- */
+/* A thin strip under the header that slowly scrolls the Pistons, Red Wings and Lions scores. Black on white
+   with a hairline under it; color only for the yellow bolt before each team and the hot pink live dot. */
+.ticker {
+  position: relative;
+  overflow: hidden;
+  height: 26px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 26px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+.ticker-track { display: inline-flex; animation: ticker-scroll var(--tk-duration, 60s) linear infinite; }
+.ticker:hover .ticker-track, .ticker.paused .ticker-track { animation-play-state: paused; }
+@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tk-run { display: inline-flex; }
+.tk-team { display: inline-flex; align-items: center; gap: 6px; padding-right: 28px; }
+.tk-bolt { width: 11px; height: 11px; background: var(--bolt) center / contain no-repeat; }
+.tk-name { font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 2px; }
+.tk-game { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.tk-sep { color: var(--muted); padding: 0 4px; }
+.tk-w { font-weight: 800; }
+.tk-l { font-weight: 800; color: var(--muted); }
+.tk-opp { font-weight: 600; }
+.tk-when { color: var(--muted); }
+.tk-next .tk-when { color: var(--text); }
+.tk-live b { color: var(--pink); font-weight: 800; letter-spacing: 0.03em; }
+.tk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pink); animation: tk-pulse 1.6s ease-in-out infinite; }
+@keyframes tk-pulse { 50% { opacity: 0.3; } }
+/* No sliding for people who turn motion off: the strip scrolls sideways by hand instead. */
+@media (prefers-reduced-motion: reduce) {
+  .ticker { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .ticker-track { animation: none; }
+  .tk-run[aria-hidden] { display: none; }
+  .tk-dot { animation: none; }
+}

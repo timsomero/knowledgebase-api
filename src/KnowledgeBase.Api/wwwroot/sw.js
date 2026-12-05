@@ -19,11 +19,12 @@ const DATA_CACHE = 'kb-data';
 const SHELL = [
   '/', '/index.html', '/app.css', '/manifest.webmanifest', '/icon.svg', '/logo.svg', '/apple-touch-icon.png',
   '/app.js', '/outbox.js', '/tag-picker.js', '/person-picker.js', '/settings.js', '/projects.js', '/report.js', '/ideas.js',
-  '/rich.js', '/notes.js', '/followup.js', '/photos.js', '/workouts.js', '/assistant.js', '/tv.js',
+  '/rich.js', '/notes.js', '/followup.js', '/photos.js', '/workouts.js', '/assistant.js', '/tv.js', '/sports.js',
 ];
 
-// Never kept: sign-in, health checks, and the photo upload/download of full-size images.
-const NEVER_KEPT = ['/session', '/health', '/info'];
+// Never kept: sign-in, health checks, the photo upload/download of full-size images, and the score ticker
+// (old scores would look current; it hides itself offline instead).
+const NEVER_KEPT = ['/session', '/health', '/info', '/sports/ticker'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
