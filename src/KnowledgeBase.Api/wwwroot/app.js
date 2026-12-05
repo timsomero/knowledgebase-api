@@ -118,8 +118,38 @@ function flashSaved() {
   const flash = document.createElement('div');
   flash.className = 'saved-flash';
   flash.setAttribute('aria-hidden', 'true');
-  flash.addEventListener('animationend', () => flash.remove());
+  flash.innerHTML = lightningSvg();
+  flash.addEventListener('animationend', (e) => { if (e.target === flash) flash.remove(); });
   document.body.append(flash);
+}
+
+// A fresh jagged bolt for each save: from somewhere along the top, zigzagging down and across the screen,
+// with a short fork or two. Drawn in a 0-100 box stretched to the screen.
+function lightningSvg() {
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const fmt = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  let x = rand(20, 80);
+  const drift = (x < 50 ? 1 : -1) * rand(2, 5);
+  const main = [[x, -2]];
+  const branches = [];
+  for (let y = -2; y < 102;) {
+    y += rand(6, 12);
+    x += drift + rand(-9, 9);
+    main.push([x, y]);
+    if (branches.length < 2 && y > 20 && y < 75 && Math.random() < 0.3) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const fork = [[x, y]];
+      let bx = x, by = y;
+      for (let i = 0; i < 3; i++) { bx += side * rand(4, 9); by += rand(4, 8); fork.push([bx, by]); }
+      branches.push(fork);
+    }
+  }
+  const line = (pts, cls) => `<polyline class="bolt ${cls}" points="${fmt(pts)}"/>`;
+  const paths = [main, ...branches].map((pts, i) => {
+    const extra = i ? ' bolt-branch' : '';
+    return line(pts, 'bolt-glow' + extra) + line(pts, 'bolt-core' + extra) + (i ? '' : line(pts, 'bolt-hot'));
+  });
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${paths.join('')}</svg>`;
 }
 
 function showError(err) {

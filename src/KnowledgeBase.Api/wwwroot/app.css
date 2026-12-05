@@ -552,16 +552,41 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 @keyframes streak-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes streak-fade-out { to { opacity: 0; } }
 
-/* A save to the database flashes the screen gray for half a second (flashSaved in app.js). */
+/* A save to the database flashes the screen soft pink, and a fluorescent green lightning bolt cracks across it
+   (flashSaved in app.js). The only green in the app, by request. It never takes clicks or taps. */
 .saved-flash {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: var(--charcoal);
   pointer-events: none;
-  animation: saved-flash 0.5s ease-out both;
+  background: radial-gradient(ellipse at center, rgba(255, 182, 213, 0.35) 0%, rgba(255, 140, 190, 0.6) 100%);
+  animation: saved-flash 0.55s ease-out both;
 }
-@keyframes saved-flash { from { opacity: 0.45; } to { opacity: 0; } }
+.saved-flash svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.saved-flash .bolt {
+  fill: none;
+  stroke-linejoin: miter;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  animation: saved-bolt 0.32s steps(1, end) both;
+}
+.saved-flash .bolt-glow { stroke: #39ff14; stroke-width: 24px; opacity: 0.5; filter: blur(8px); }
+.saved-flash .bolt-core { stroke: #39ff14; stroke-width: 7px; }
+.saved-flash .bolt-hot { stroke: #c8ffb4; stroke-width: 2px; }
+.saved-flash .bolt-branch.bolt-core { stroke-width: 3.5px; }
+@keyframes saved-flash { from { opacity: 1; } to { opacity: 0; } }
+/* On, a flicker off, on again, gone: like a real strike. */
+@keyframes saved-bolt {
+  0% { opacity: 1; }
+  25% { opacity: 0.15; }
+  40% { opacity: 1; }
+  75% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saved-flash { animation-duration: 0.4s; }
+  .saved-flash svg { display: none; }
+}
 @keyframes streak-pop {
   0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
   55% { transform: scale(1.07) rotate(2deg); opacity: 1; }
