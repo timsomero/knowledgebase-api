@@ -13,6 +13,7 @@ using KnowledgeBase.Api.Projects;
 using KnowledgeBase.Api.Reports;
 using KnowledgeBase.Api.Settings;
 using KnowledgeBase.Api.Tasks;
+using KnowledgeBase.Api.Tv;
 using KnowledgeBase.Api.Workouts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -96,6 +97,29 @@ else
     else
         builder.Services.AddSingleton<IAssistantPlanner, DisabledAssistantPlanner>();
 }
+
+// TV guide listings (Tv/): Gracenote's free listings for the antenna lineup at TV_GUIDE_ZIP (downtown Detroit
+// by default) on Cloud Run; made-up listings for local in-memory runs. TV_GUIDE_SOURCE=gracenote or sample
+// picks one explicitly.
+var tvSource = builder.Configuration["TV_GUIDE_SOURCE"]
+    ?? (string.IsNullOrWhiteSpace(firestoreProject) ? "sample" : "gracenote");
+if (tvSource.Equals("gracenote", StringComparison.OrdinalIgnoreCase))
+{
+    var tvZip = builder.Configuration["TV_GUIDE_ZIP"] is { Length: > 0 } zip ? zip.Trim() : "48226";
+    builder.Services.AddHttpClient(GracenoteGuideSource.ClientName, http =>
+    {
+        // The listings site answers browsers, so ask like one.
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0");
+        http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+        http.Timeout = TimeSpan.FromSeconds(20);
+    });
+    builder.Services.AddSingleton<ITvGuideSource>(sp => new GracenoteGuideSource(sp.GetRequiredService<IHttpClientFactory>(), tvZip));
+}
+else
+{
+    builder.Services.AddSingleton<ITvGuideSource, SampleGuideSource>();
+}
+builder.Services.AddSingleton<TvGuideService>();
 
 // Sign-in: the service is public, so the API (/notes, /tasks, /workouts...) needs a signed-in user whose (verified)
 // email is in ALLOWED_EMAILS (comma-separated). That is either:
@@ -255,6 +279,7 @@ api.MapProjectEndpoints();
 api.MapReportEndpoints();
 api.MapIdeaEndpoints();
 api.MapAssistantEndpoints();
+api.MapTvEndpoints();
 
 app.Run();
 

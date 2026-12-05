@@ -1204,3 +1204,61 @@ body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 .assistant-history-head .secondary-outline { padding: 6px 12px; border: 1px solid var(--border); background: none; color: var(--text); }
 .assistant-history ul { margin: 6px 0 0; padding-left: 1.2em; font-size: 0.9rem; }
 .assistant-history-clear { justify-self: start; margin-top: 10px; padding: 8px 14px; }
+
+/* ---------- TV guide (tv.js) ---------- */
+
+/* The TV button on Notes: a small TV with an orange glow behind it. */
+.notes-head { justify-content: space-between; }
+@keyframes tv-glow {
+  0%, 100% { box-shadow: 0 0 4px 0 color-mix(in srgb, var(--orange) 30%, transparent); }
+  50% { box-shadow: 0 0 16px 4px color-mix(in srgb, var(--orange) 70%, transparent); }
+}
+.tv-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  animation: tv-glow 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .tv-button { animation: none; box-shadow: 0 0 10px 2px color-mix(in srgb, var(--orange) 55%, transparent); } }
+
+#tv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#tv[hidden] { display: none; }
+.tv-search { display: flex; gap: 8px; }
+.tv-search input { flex: 1; min-width: 0; }
+.tv-search button { flex: none; white-space: nowrap; }
+.tv-when { margin: 0 0 12px; font-weight: 700; font-size: 1.05rem; }
+.tv-when small { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+
+/* Channels down the left (they stay put), time across in 5-minute columns; scroll sideways for later. */
+.tv-grid-wrap { overflow-x: auto; border: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+.tv-grid { display: grid; grid-template-columns: 74px repeat(var(--tv-slots, 60), 16px); font-size: 0.82rem; }
+.tv-corner, .tv-ruler { border-bottom: 1px solid var(--line); background: var(--bg); }
+.tv-corner { position: sticky; left: 0; z-index: 2; border-right: 1px solid var(--line); }
+.tv-ruler { padding: 6px; font-weight: 700; font-size: 0.75rem; }
+.tv-ruler.is-now { box-shadow: inset 0 -3px 0 var(--hilite); }
+.tv-channel { position: sticky; left: 0; z-index: 1; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--border); background: var(--bg); line-height: 1.15; }
+.tv-channel b { display: block; font-size: 0.95rem; }
+.tv-channel span { display: block; overflow: hidden; color: var(--muted); font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }
+.tv-channel.is-sub b { font-size: 0.85rem; font-weight: 600; }
+.tv-show { min-width: 0; padding: 6px 7px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; line-height: 1.2; }
+.tv-show b { display: block; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.tv-show span { display: block; overflow: hidden; color: var(--muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
+.tv-show.is-on { box-shadow: inset 3px 0 0 var(--hilite); }
+.tv-new, .tv-live { display: inline-block; margin-left: 4px; padding: 0 5px; font-style: normal; font-weight: 800; font-size: 0.62rem; vertical-align: 1px; }
+.tv-new { background: var(--pink); color: #ffffff; }
+.tv-live { border: 1px solid var(--orange); color: var(--orange-text); }
+.tv-subs { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--text); font-size: 0.85rem; }
+.tv-subs input { width: 18px; height: 18px; margin: 0; accent-color: var(--charcoal); }
+
+.tv-results-head { margin: 0; font-size: 0.85rem; }
+.tv-results-head a { color: var(--text); }
+.tv-day { margin: 16px 0 0; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.tv-result { display: grid; grid-template-columns: 78px 1fr; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.tv-result time { font-weight: 700; font-size: 0.9rem; }
+.tv-result-title { font-weight: 600; }
+.tv-result-meta { grid-column: 2; color: var(--muted); font-size: 0.82rem; }
