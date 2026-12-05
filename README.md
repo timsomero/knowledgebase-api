@@ -255,7 +255,7 @@ hidden. Local runs with in-memory storage use a stand-in that understands a few 
 ### TV guide
 
 The glowing TV button on Notes opens the TV guide (`#tv`): a grid of what's on Detroit's antenna channels
-(2.1 WJBK, 4.1 WDIV, 7.1 WXYZ, 56.1 WTVS... and their subchannels, which can be hidden) for the next five
+(2.1 WJBK, 4.1 WDIV, 7.1 WXYZ, 20.1 WMYD, 50.1 WKBD and 62.1 WWJ; `TV_GUIDE_CHANNELS` changes the list) for the next five
 hours, and a search for a show over the next two days. Times are Detroit time.
 
 The listings come from tvlistings.gracenote.com, the free listings site Gracenote runs, for the over-the-air
@@ -327,6 +327,7 @@ every device.
 | `GOOGLE_CLIENT_ID` | OAuth client ID the web app signs in with. |
 | `PHOTO_BUCKET` | Optional. The Cloud Storage bucket for task photos (see `setup-photos.sh`); without it photos are off. |
 | `ANTHROPIC_API_KEY` | Optional. Turns on the task tidy-up, note tidy-up, report writing and Ask; a Secret Manager secret on Cloud Run (see `setup-assistant.sh`). |
+| `TV_GUIDE_CHANNELS` | Optional. The TV guide's channels, comma-separated (default `2.1,4.1,7.1,20.1,50.1,62.1`; `all` shows every one). |
 | `TV_GUIDE_ZIP` | Optional. The ZIP code whose antenna lineup the TV guide shows (default 48226, Detroit). |
 
 Tokens from `gcloud auth print-identity-token` are accepted too, so command-line access keeps working.

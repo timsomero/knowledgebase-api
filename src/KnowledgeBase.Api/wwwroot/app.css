@@ -1261,7 +1261,6 @@ body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 .tv-channel { position: sticky; left: 0; z-index: 1; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--border); background: var(--bg); line-height: 1.15; }
 .tv-channel b { display: block; font-size: 0.95rem; }
 .tv-channel span { display: block; overflow: hidden; color: var(--muted); font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }
-.tv-channel.is-sub b { font-size: 0.85rem; font-weight: 600; }
 .tv-show { min-width: 0; padding: 6px 7px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; line-height: 1.2; }
 .tv-show b { display: block; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .tv-show span { display: block; overflow: hidden; color: var(--muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -1269,8 +1268,6 @@ body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 .tv-new, .tv-live { display: inline-block; margin-left: 4px; padding: 0 5px; font-style: normal; font-weight: 800; font-size: 0.62rem; vertical-align: 1px; }
 .tv-new { background: var(--pink); color: #ffffff; }
 .tv-live { border: 1px solid var(--orange); color: var(--orange-text); }
-.tv-subs { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--text); font-size: 0.85rem; }
-.tv-subs input { width: 18px; height: 18px; margin: 0; accent-color: var(--charcoal); }
 
 .tv-results-head { margin: 0; font-size: 0.85rem; }
 .tv-results-head a { color: var(--text); }

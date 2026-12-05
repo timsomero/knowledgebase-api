@@ -1,22 +1,16 @@
 // The TV guide (#tv), opened from the glowing TV button on Notes. It shows what's on Detroit's antenna
-// channels for the next five hours as a grid (channels down the left, time across, scroll sideways), and
-// searches the next two days for a show. Listings come from GET /tv/now and GET /tv/search (Tv/ on the
+// network channels (2.1, 4.1, 7.1, 20.1, 50.1 and 62.1; the server picks them) for the next five hours as a
+// grid (channels down the left, time across, scroll sideways), and searches the next two days for a show on them. Listings come from GET /tv/now and GET /tv/search (Tv/ on the
 // server); times are shown in Detroit time wherever the phone happens to be.
 // Uses $, api and showError from app.js.
 
 const TV_ZONE = 'America/Detroit';
 const TV_HOURS = 5;
 const TV_SLOT_MINUTES = 5; // one grid column; a 30-minute show spans six
-const TV_SUBS_KEY = 'kb_tv_subchannels';
 
 const tvTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TV_ZONE, hour: 'numeric', minute: '2-digit' });
 const tvDayKey = (date) => date.toLocaleDateString('en-CA', { timeZone: TV_ZONE });
 const tvDay = (date) => date.toLocaleDateString('en-US', { timeZone: TV_ZONE, weekday: 'short', month: 'short', day: 'numeric' });
-const isSubchannel = (channel) => !/^\d+(\.1)?$/.test(channel.number);
-
-function tvShowSubchannels() {
-  try { return localStorage.getItem(TV_SUBS_KEY) !== 'off'; } catch { return true; }
-}
 
 function tvStatus(text) {
   $('tv-status').textContent = text ?? '';
@@ -26,7 +20,6 @@ function tvStatus(text) {
 let tvGuide = null; // the last GET /tv/now answer
 
 async function showTvGuide() {
-  $('tv-subchannels').checked = tvShowSubchannels();
   $('tv-results').hidden = true;
   $('tv-now').hidden = false;
   $('tv-query').value = '';
@@ -44,7 +37,6 @@ async function showTvGuide() {
 
 function renderTvGrid() {
   if (!tvGuide) return;
-  const showSubs = $('tv-subchannels').checked;
   // The grid starts at the half hour that's on now.
   const now = new Date();
   const start = new Date(now);
@@ -76,12 +68,12 @@ function renderTvGrid() {
     label.textContent = tvTime(at).replace(/ [AP]M$/, '');
   }
 
-  const channels = tvGuide.channels.filter((c) => showSubs || !isSubchannel(c));
+  const channels = tvGuide.channels;
   const byChannel = Map.groupBy ? Map.groupBy(tvGuide.airings, (a) => a.channelId)
     : tvGuide.airings.reduce((m, a) => m.set(a.channelId, [...(m.get(a.channelId) ?? []), a]), new Map());
   channels.forEach((channel, index) => {
     const row = index + 2;
-    const name = cell(`tv-channel${isSubchannel(channel) ? ' is-sub' : ''}`, row, 1, 1);
+    const name = cell('tv-channel', row, 1, 1);
     const number = document.createElement('b');
     number.textContent = channel.number;
     const call = document.createElement('span');
@@ -187,9 +179,4 @@ $('tv-search').addEventListener('submit', (e) => {
 $('tv-clear').addEventListener('click', (e) => {
   e.preventDefault();
   showTvGuide();
-});
-
-$('tv-subchannels').addEventListener('change', () => {
-  try { localStorage.setItem(TV_SUBS_KEY, $('tv-subchannels').checked ? 'on' : 'off'); } catch { /* storage unavailable */ }
-  renderTvGrid();
 });
