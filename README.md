@@ -66,6 +66,8 @@ A small ASP.NET Core REST API, packaged as a Docker container, intended to run o
 | POST   | `/assistant/plans/{id}/apply` | Carry out the plan's changes you left ticked (`{"changeIds": [...]}`), once |
 | GET    | `/assistant/batches` | The last 10 submitted plans, newest first |
 | POST   | `/assistant/batches/{id}/undo` | Undo a submitted plan |
+| GET    | `/tv/now?hours=5` | TV guide: Detroit antenna channels and what's on from now for the next 5 hours (up to 8) |
+| GET    | `/tv/search?q=...` | TV guide: every showing over the next 2 days whose title or episode has all the words |
 
 ### Tasks
 
@@ -250,6 +252,19 @@ It uses the same `ANTHROPIC_API_KEY` as the tidy-up, so nothing new needs settin
 hidden. Local runs with in-memory storage use a stand-in that understands a few phrasings (see
 `Assistant/LocalAssistantPlanner.cs`), and `[offline]` acts as if Claude were unreachable.
 
+### TV guide
+
+The glowing TV button on Notes opens the TV guide (`#tv`): a grid of what's on Detroit's antenna channels
+(2.1 WJBK, 4.1 WDIV, 7.1 WXYZ, 56.1 WTVS... and their subchannels, which can be hidden) for the next five
+hours, and a search for a show over the next two days. Times are Detroit time.
+
+The listings come from tvlistings.gracenote.com, the free listings site Gracenote runs, for the over-the-air
+lineup at `TV_GUIDE_ZIP` (default 48226, downtown Detroit). It's not an official API and needs no account,
+so it can change or start refusing requests; the app then says the listings aren't available. Each 3-hour
+block is kept in memory for six hours, so the site is asked a few times a day at most. Schedules Direct
+(paid, needs an account) is the official alternative if it stops working. Local in-memory runs use made-up
+listings (`Tv/SampleGuideSource.cs`); `TV_GUIDE_SOURCE=gracenote` or `sample` picks one explicitly.
+
 ### Workouts
 
 Workout categories live in `/workout-config`. Each category has a `kind`:
@@ -312,6 +327,7 @@ every device.
 | `GOOGLE_CLIENT_ID` | OAuth client ID the web app signs in with. |
 | `PHOTO_BUCKET` | Optional. The Cloud Storage bucket for task photos (see `setup-photos.sh`); without it photos are off. |
 | `ANTHROPIC_API_KEY` | Optional. Turns on the task tidy-up, note tidy-up, report writing and Ask; a Secret Manager secret on Cloud Run (see `setup-assistant.sh`). |
+| `TV_GUIDE_ZIP` | Optional. The ZIP code whose antenna lineup the TV guide shows (default 48226, Detroit). |
 
 Tokens from `gcloud auth print-identity-token` are accepted too, so command-line access keeps working.
 If `ALLOWED_EMAILS` is not set (local Docker, in-memory storage) there is no sign-in.
