@@ -1120,6 +1120,33 @@ ul.checklist > li[data-checked="true"]::before { border-color: var(--charcoal); 
 /* Room under the last thing on a screen, so the button never covers it. */
 body.has-ask main { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 
+/* The floating Save (app.js): on any screen with a Save button, it sits above Ask and taps that Save for you,
+   so it's always in reach on the phone. A black outline, a yellow bolt, and a soft hot pink pulse. */
+.save-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(140px + env(safe-area-inset-bottom));
+  z-index: 35;
+  min-width: 52px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  color: var(--text);
+  font-weight: 700;
+  animation: save-fab-pulse 1.8s ease-in-out infinite;
+}
+.save-fab:active { transform: scale(0.94); }
+@keyframes save-fab-pulse {
+  0%, 100% { box-shadow: 0 4px 12px rgb(0 0 0 / 0.16), 0 0 0 0 rgb(255 45 135 / 0.55); }
+  50% { box-shadow: 0 4px 12px rgb(0 0 0 / 0.16), 0 0 14px 6px rgb(255 45 135 / 0.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-fab { animation: none; box-shadow: 0 4px 12px rgb(0 0 0 / 0.16), 0 0 10px 3px rgb(255 45 135 / 0.45); }
+}
+body.has-save-fab main { padding-bottom: calc(200px + env(safe-area-inset-bottom)); }
+
 .ask-sheet .sheet-body { --accent: var(--charcoal); gap: 12px; max-height: 92dvh; }
 .ask-sheet h3 .muted { font-size: 0.85rem; font-weight: 400; }
 .ask-head-actions { display: flex; align-items: center; gap: 4px; }
