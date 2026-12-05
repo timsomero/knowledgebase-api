@@ -119,7 +119,13 @@ else
 {
     builder.Services.AddSingleton<ITvGuideSource, SampleGuideSource>();
 }
-builder.Services.AddSingleton<TvGuideService>();
+// TV_GUIDE_CHANNELS (comma-separated, e.g. "2.1,4.1,7.1") picks the channels shown; "all" shows every one.
+var tvChannels = builder.Configuration["TV_GUIDE_CHANNELS"] is { Length: > 0 } list
+    ? (list.Trim().Equals("all", StringComparison.OrdinalIgnoreCase) ? []
+        : list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    : TvGuideService.DefaultChannels;
+builder.Services.AddSingleton(sp => new TvGuideService(
+    sp.GetRequiredService<ITvGuideSource>(), sp.GetRequiredService<ILogger<TvGuideService>>(), tvChannels));
 
 // Sign-in: the service is public, so the API (/notes, /tasks, /workouts...) needs a signed-in user whose (verified)
 // email is in ALLOWED_EMAILS (comma-separated). That is either:
