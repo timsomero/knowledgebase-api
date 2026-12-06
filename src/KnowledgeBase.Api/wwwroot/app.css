@@ -1234,25 +1234,6 @@ body.has-save-fab main { padding-bottom: calc(200px + env(safe-area-inset-bottom
 
 /* ---------- TV guide (tv.js) ---------- */
 
-/* The TV button on Notes: a small TV with an orange glow behind it. */
-.notes-head { justify-content: space-between; }
-@keyframes tv-glow {
-  0%, 100% { box-shadow: 0 0 4px 0 color-mix(in srgb, var(--orange) 30%, transparent); }
-  50% { box-shadow: 0 0 16px 4px color-mix(in srgb, var(--orange) 70%, transparent); }
-}
-.tv-button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 38px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-  animation: tv-glow 2.4s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) { .tv-button { animation: none; box-shadow: 0 0 10px 2px color-mix(in srgb, var(--orange) 55%, transparent); } }
-
 #tv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 #tv[hidden] { display: none; }
 .tv-search { display: flex; gap: 8px; }

@@ -1,4 +1,4 @@
-// The TV guide (#tv), opened from the glowing TV button on Notes. It shows what's on Detroit's antenna
+// The TV guide (#tv), a tab of its own in the personal app. It shows what's on Detroit's antenna
 // network channels (2.1, 4.1, 7.1, 20.1, 50.1 and 62.1; the server picks them) for the next five hours as a
 // grid (channels down the left, time across, scroll sideways), and searches the next two days for a show on them. Listings come from GET /tv/now and GET /tv/search (Tv/ on the
 // server); times are shown in Detroit time wherever the phone happens to be.
