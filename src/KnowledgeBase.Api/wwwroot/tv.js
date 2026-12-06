@@ -1,7 +1,8 @@
 // The TV guide (#tv), a tab of its own in the personal app. It shows what's on Detroit's antenna
 // network channels (2.1, 4.1, 7.1, 20.1, 50.1 and 62.1; the server picks them) for the next five hours as a
 // grid (channels down the left, time across, scroll sideways), and searches the next two days for a show on them. Listings come from GET /tv/now and GET /tv/search (Tv/ on the
-// server); times are shown in Detroit time wherever the phone happens to be.
+// server); times are shown in Detroit time wherever the phone happens to be. Above it, Watch live plays free
+// news and NASA streams from YouTube (see LIVE_CHANNELS below).
 // Uses $, api and showError from app.js.
 
 const TV_ZONE = 'America/Detroit';
@@ -180,3 +181,52 @@ $('tv-clear').addEventListener('click', (e) => {
   e.preventDefault();
   showTvGuide();
 });
+
+// ---------- Watch live ----------
+
+// Free 24/7 (or near it) live streams from each network's own YouTube channel, played with YouTube's own
+// player. The player is pointed at whatever the channel is streaming live now (live_stream?channel=), so it
+// keeps working when a channel restarts its stream. When a channel isn't live or doesn't allow its stream to
+// be played on other sites, YouTube's player says so; "Open in YouTube" always works.
+const LIVE_CHANNELS = [
+  { name: 'ABC News', id: 'UCBi2mrWuNuyYy4gbM6fU18Q' },
+  { name: 'NBC News', id: 'UCeY0bbntWzzVIaj2z3QigXg' },
+  { name: 'CBS News', id: 'UC8p1vwvWtl6T73JiExfWs1g' },
+  { name: 'Bloomberg', id: 'UCIALMKvObZNtJ6AmdCLP7Lg' },
+  { name: 'Sky News', id: 'UCoMdktPbSTixAyNGwb-UYkQ' },
+  { name: 'NASA', id: 'UCLA_DiR1FfKNvjuUpBHmylQ' },
+];
+let liveChannel = null;
+
+function renderLiveButtons() {
+  $('tv-live-buttons').replaceChildren(...LIVE_CHANNELS.map((channel) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tv-live-button';
+    b.textContent = channel.name;
+    b.setAttribute('aria-pressed', String(channel === liveChannel));
+    b.addEventListener('click', () => (channel === liveChannel ? stopLiveTv() : playLive(channel)));
+    return b;
+  }));
+}
+
+function playLive(channel) {
+  liveChannel = channel;
+  $('tv-player-frame').src = `https://www.youtube.com/embed/live_stream?channel=${channel.id}&autoplay=1&playsinline=1`;
+  $('tv-player-name').textContent = channel.name;
+  $('tv-player-youtube').href = `https://www.youtube.com/channel/${channel.id}/live`;
+  $('tv-player').hidden = false;
+  renderLiveButtons();
+}
+
+// Stops the stream (also when leaving the TV tab, so it doesn't keep playing out of sight).
+function stopLiveTv() {
+  if (!liveChannel) return;
+  liveChannel = null;
+  $('tv-player-frame').removeAttribute('src');
+  $('tv-player').hidden = true;
+  renderLiveButtons();
+}
+
+$('tv-player-close').addEventListener('click', stopLiveTv);
+renderLiveButtons();

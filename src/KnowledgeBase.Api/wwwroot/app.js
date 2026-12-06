@@ -966,6 +966,7 @@ function route() {
   }
 
   for (const id of SCREENS) $(id).hidden = id !== screen;
+  if (screen !== 'tv' && typeof stopLiveTv === 'function') stopLiveTv(); // tv.js
   const { tab, title } = TABS[screen];
   // The projects site has no tab bar, so its Settings has a way back to the board.
   const back = site === 'projects' && screen === 'settings' ? ['#projects', 'Projects'] : TABS[screen].back;

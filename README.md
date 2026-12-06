@@ -276,6 +276,11 @@ The **TV** tab in the bottom tab bar opens the TV guide (`#tv`): a grid of what'
 (2.1 WJBK, 4.1 WDIV, 7.1 WXYZ, 20.1 WMYD, 50.1 WKBD and 62.1 WWJ; `TV_GUIDE_CHANNELS` changes the list) for the next five
 hours, and a search for a show over the next two days. Times are Detroit time.
 
+Above the guide, **Watch live** has a button per free live stream on YouTube (ABC News, NBC News, CBS News,
+Bloomberg, Sky News and NASA, listed in `wwwroot/tv.js`). Each plays in YouTube's own player, pointed at
+whatever that channel is streaming live now; "Open in YouTube" is there for a channel that isn't live or
+doesn't allow its stream on other sites. Leaving the TV tab stops it.
+
 The listings come from tvlistings.gracenote.com, the free listings site Gracenote runs, for the over-the-air
 lineup at `TV_GUIDE_ZIP` (default 48226, downtown Detroit). It's not an official API and needs no account,
 so it can change or start refusing requests; the app then says the listings aren't available. Each 3-hour
