@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Google.Cloud.Firestore;
 using Google.Cloud.Storage.V1;
+using KnowledgeBase.Api;
 using KnowledgeBase.Api.Assistant;
 using KnowledgeBase.Api.Auth;
 using KnowledgeBase.Api.Ideas;
@@ -29,6 +30,9 @@ var builder = WebApplication.CreateBuilder(args);
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
+// Personal app or projects site (see SiteMode.cs); APP_MODE=projects for the projects site.
+var site = SiteModes.Parse(builder.Configuration["APP_MODE"]);
+
 // Use Firestore when a project is configured (Cloud Run); otherwise keep notes in memory (local dev).
 var firestoreProject = builder.Configuration["FIRESTORE_PROJECT_ID"];
 if (!string.IsNullOrWhiteSpace(firestoreProject))
@@ -38,7 +42,7 @@ if (!string.IsNullOrWhiteSpace(firestoreProject))
     builder.Services.AddSingleton<ITaskStore, FirestoreTaskStore>();
     builder.Services.AddSingleton<IWorkoutStore, FirestoreWorkoutStore>();
     builder.Services.AddSingleton<IWorkoutConfigStore, FirestoreWorkoutConfigStore>();
-    builder.Services.AddSingleton<ISettingsStore, FirestoreSettingsStore>();
+    builder.Services.AddSingleton<ISettingsStore>(sp => new FirestoreSettingsStore(sp.GetRequiredService<FirestoreDb>(), site));
     builder.Services.AddSingleton<IProjectStore, FirestoreProjectStore>();
     builder.Services.AddSingleton<IReportStore, FirestoreReportStore>();
     builder.Services.AddSingleton<IIdeaStore, FirestoreIdeaStore>();
@@ -240,7 +244,12 @@ var version = new
     builtAt = Environment.GetEnvironmentVariable("APP_BUILT_AT") is { Length: > 0 } builtAt ? builtAt : null,
 };
 
-app.MapGet("/info", () => Results.Ok(new { service = "KnowledgeBase API", status = "running", storage, authEnabled, assistant, ask, photos, version }));
+// The projects site has no assistant, photos or Ask.
+if (site == SiteMode.Projects)
+    assistant = ask = photos = false;
+var siteName = site.Name();
+
+app.MapGet("/info", () => Results.Ok(new { service = "KnowledgeBase API", status = "running", site = siteName, storage, authEnabled, assistant, ask, photos, version }));
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", time = DateTimeOffset.UtcNow }));
 
@@ -252,7 +261,7 @@ app.MapGet("/config", async (HttpContext ctx) =>
     var signedIn = !authEnabled
         || (await ctx.RequestServices.GetRequiredService<IAuthorizationService>().AuthorizeAsync(ctx.User, "owner")).Succeeded;
     var user = authEnabled && signedIn ? SignedInUser(ctx.User) : null;
-    return Results.Ok(new { authEnabled, googleClientId, assistant, ask, photos, signedIn, user, version });
+    return Results.Ok(new { site = siteName, authEnabled, googleClientId, assistant, ask, photos, signedIn, user, version });
 });
 
 // Who is signed in, for the photo (or initial) at the top right. Sessions started before the name and
@@ -297,17 +306,28 @@ var api = app.MapGroup("");
 if (authEnabled)
     api.RequireAuthorization("owner");
 
-api.MapNoteEndpoints();
-api.MapTaskEndpoints();
-api.MapTaskPhotoEndpoints();
-api.MapWorkoutEndpoints();
+// Each site maps only its own endpoints, so the other site's are simply not there (404), whatever the web
+// app shows. Settings exist on both, each with its own document.
 api.MapSettingsEndpoints();
-api.MapProjectEndpoints();
-api.MapReportEndpoints();
-api.MapIdeaEndpoints();
-api.MapAssistantEndpoints();
-api.MapTvEndpoints();
-api.MapSportsEndpoints();
+if (site == SiteMode.Projects)
+{
+    api.MapProjectEndpoints();
+    api.MapReportEndpoints();
+}
+else
+{
+    api.MapNoteEndpoints();
+    api.MapTaskEndpoints();
+    api.MapTaskPhotoEndpoints();
+    api.MapWorkoutEndpoints();
+    api.MapIdeaEndpoints();
+    api.MapAssistantEndpoints();
+    api.MapTvEndpoints();
+    api.MapSportsEndpoints();
+}
 
 app.Run();
+
+// Lets the tests start the app (WebApplicationFactory<Program>).
+public partial class Program;
 

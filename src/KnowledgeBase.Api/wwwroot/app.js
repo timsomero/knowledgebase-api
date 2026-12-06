@@ -171,6 +171,7 @@ function showError(err) {
 }
 
 async function refresh() {
+  if (site !== 'personal') return; // the projects site has no tasks
   try {
     tasks = applyPending(await api('/tasks'));
     showError(null);
@@ -844,6 +845,36 @@ async function checkForNewVersion() {
   } catch { /* offline; try again next time */ }
 }
 
+// ---------- the two sites ----------
+
+// The same app runs as two sites (APP_MODE on the server, see SiteMode.cs), each at its own address:
+//  - personal: tasks, notes, ideas, workouts, Settings (no projects at all);
+//  - projects: the projects board, the leadership report, saved reports and its own Settings, with no tab bar.
+// The server only has each site's own endpoints, so this only decides what to show. Each address keeps its
+// own storage, so the site seen last time is the best guess until /config answers.
+const SITE_KEY = 'kb_site';
+let site = (() => { try { return localStorage.getItem(SITE_KEY) === 'projects' ? 'projects' : 'personal'; } catch { return 'personal'; } })();
+const PROJECT_SCREENS = ['projects', 'project-page', 'report', 'reports', 'saved-report'];
+
+function setSite(value) {
+  site = value === 'projects' ? 'projects' : 'personal';
+  try { localStorage.setItem(SITE_KEY, site); } catch { /* storage unavailable */ }
+  document.documentElement.dataset.site = site;
+  document.title = site === 'projects' ? 'TFAssist Projects' : 'TFAssist';
+  $('tabbar').querySelector('[data-tab="projects"]').hidden = site !== 'projects';
+  $('note-folders-box').hidden = site !== 'personal';
+  $('saved-reports-box').hidden = site !== 'projects';
+  $('work-categories-explain').textContent = site === 'projects'
+    ? 'You pick one of these for every project. Removing one keeps the projects already in it.'
+    : 'You pick one of these for every task you add in Work mode. Removing one keeps the tasks already in it.';
+}
+
+// A screen the site doesn't have goes to the site's first screen instead.
+function siteHome(screen) {
+  if (site === 'projects') return screen === 'settings' || PROJECT_SCREENS.includes(screen) ? null : '#projects';
+  return PROJECT_SCREENS.includes(screen) ? '#' : null;
+}
+
 // ---------- screens ----------
 
 // The screen is chosen by the URL hash, so the phone's back button moves between screens. The tab bar at
@@ -904,7 +935,8 @@ function renderAvatar() {
 const TAB_KEY = 'kb_tab';
 try {
   const lastTab = localStorage.getItem(TAB_KEY);
-  if (!location.hash && ['#projects', '#workout', '#settings'].includes(lastTab)) history.replaceState(null, '', lastTab);
+  if (!location.hash && ['#projects', '#workout', '#settings'].includes(lastTab) && !(site === 'personal' && lastTab === '#projects'))
+    history.replaceState(null, '', lastTab);
 } catch { /* storage unavailable */ }
 
 function route() {
@@ -927,15 +959,23 @@ function route() {
     : hash.startsWith('#workout/') ? 'workout-edit'
     : 'app';
 
+  const home = siteHome(screen);
+  if (home !== null) {
+    history.replaceState(null, '', home === '#' ? location.pathname : home);
+    return route();
+  }
+
   for (const id of SCREENS) $(id).hidden = id !== screen;
-  const { tab, title, back } = TABS[screen];
+  const { tab, title } = TABS[screen];
+  // The projects site has no tab bar, so its Settings has a way back to the board.
+  const back = site === 'projects' && screen === 'settings' ? ['#projects', 'Projects'] : TABS[screen].back;
   $('title').hidden = !title;
   $('title').textContent = title ?? '';
   $('back').hidden = !back;
   if (back) [$('back').href, $('back-label').textContent] = back;
   $('open-config').hidden = screen !== 'workout';
   $('account').hidden = !config.authEnabled;
-  $('tabbar').hidden = false;
+  $('tabbar').hidden = site === 'projects';
   $('open-settings').hidden = screen === 'settings';
   updateAskButton(screen); // assistant.js
   renderAvatar();
@@ -960,7 +1000,7 @@ function route() {
   }
   else if (screen === 'settings') {
     showSettings();
-    updateSavedReportsCount();
+    if (site === 'projects') updateSavedReportsCount();
   }
   else if (screen === 'project-page') showProjectPage(hash.slice('#project/'.length));
   else if (screen === 'report') showReport();
@@ -986,13 +1026,14 @@ function start(tasksLoaded = false) {
   signedIn = true;
   freshTasks = tasksLoaded;
   route();
-  if (typeof startTicker === 'function') startTicker();
+  if (site === 'personal' && typeof startTicker === 'function') startTicker();
 }
 
 (async function init() {
   // Ask for the settings (which also say whether the session is still good) and the tasks at the
   // same time, rather than one after the other.
-  const onTasksScreen = !location.hash;
+  setSite(site);
+  const onTasksScreen = !location.hash && site === 'personal';
   const configRequest = fetch('/config');
   const tasksRequest = onTasksScreen ? fetch('/tasks').catch(() => null) : null;
   const settingsRequest = fetch('/settings').catch(() => null);
@@ -1014,6 +1055,7 @@ function start(tasksLoaded = false) {
 
   try {
     config = await (await configRequest).json();
+    setSite(config.site);
     renderVersion();
     $('assist-hint').hidden = !config.assistant;
     // Earlier versions kept Google's token in localStorage; it is no longer used.

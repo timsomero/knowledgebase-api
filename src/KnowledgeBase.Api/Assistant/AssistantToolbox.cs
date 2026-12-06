@@ -1,14 +1,13 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using KnowledgeBase.Api.Projects;
 using KnowledgeBase.Api.Settings;
 using KnowledgeBase.Api.Tasks;
 using KnowledgeBase.Api.Workouts;
 
 namespace KnowledgeBase.Api.Assistant;
 
-// What the assistant can do while it plans: look things up (tasks, projects, workouts, as they are now) and
+// What the assistant can do while it plans: look things up (tasks and workouts, as they are now) and
 // propose changes, which are checked here and collected into the draft. It never writes anything; that only
 // happens when you submit the plan (AssistantEndpoints.ApplyAsync). Every answer is short JSON or a sentence
 // the model can act on, including why a proposal was refused, so it can correct itself.
@@ -29,21 +28,16 @@ public class AssistantToolbox
 
     public DateOnly Today { get; }
     public IReadOnlyList<TaskItem> Tasks { get; }
-    // The projects on the board; archived ones are kept apart, so names only match them when asked for.
-    public IReadOnlyList<Project> Projects { get; }
-    public IReadOnlyList<Project> ArchivedProjects { get; }
     public IReadOnlyList<Workout> Workouts { get; }
     public WorkoutConfig WorkoutConfig { get; }
     public AppSettings Settings { get; }
     public IReadOnlyList<AssistantChange> Changes => _changes;
 
-    public AssistantToolbox(DateOnly today, IReadOnlyList<TaskItem> tasks, IReadOnlyList<Project> projects,
+    public AssistantToolbox(DateOnly today, IReadOnlyList<TaskItem> tasks,
         IReadOnlyList<Workout> workouts, WorkoutConfig workoutConfig, AppSettings settings, IReadOnlyList<AssistantChange> draft)
     {
         Today = today;
         Tasks = tasks;
-        Projects = projects.Where(p => p.ArchivedAt is null).ToList();
-        ArchivedProjects = projects.Where(p => p.ArchivedAt is not null).ToList();
         Workouts = workouts;
         WorkoutConfig = workoutConfig;
         Settings = settings;
@@ -52,8 +46,8 @@ public class AssistantToolbox
     }
 
     public static async Task<AssistantToolbox> LoadAsync(DateOnly today, IReadOnlyList<AssistantChange> draft,
-        ITaskStore tasks, IProjectStore projects, IWorkoutStore workouts, IWorkoutConfigStore workoutConfig, ISettingsStore settings) =>
-        new(today, await tasks.ListAsync(), await projects.ListAsync(),
+        ITaskStore tasks, IWorkoutStore workouts, IWorkoutConfigStore workoutConfig, ISettingsStore settings) =>
+        new(today, await tasks.ListAsync(),
             (await workouts.ListAsync()).Where(w => w.Date >= today.AddDays(-60)).ToList(),
             await workoutConfig.GetAsync(), await settings.GetAsync(), draft);
 
@@ -98,33 +92,6 @@ public class AssistantToolbox
                 notes = Short(t.Notes, 200),
             }),
             more = found.Count > MaxResults ? $"Only the first {MaxResults} are listed; narrow the search." : null,
-        }, Json);
-    }
-
-    // Archived: search the archived projects instead of the board.
-    public record FindProjectsInput(string? Text, bool? Archived = null);
-
-    public string FindProjects(FindProjectsInput input)
-    {
-        var words = Words(input.Text);
-        var found = (input.Archived == true ? ArchivedProjects : Projects)
-            .Where(p => words.Count == 0 || words.Any(w => Contains($"{p.Name} {p.Category}", w)))
-            .OrderByDescending(p => words.Count(w => Contains(p.Name, w)))
-            .ToList();
-        return JsonSerializer.Serialize(new
-        {
-            count = found.Count,
-            projects = found.Take(MaxResults).Select(p => new
-            {
-                id = p.Id,
-                p.Name,
-                p.Category,
-                p.Health,
-                targetDate = p.TargetDate is { } d ? Day(d) : null,
-                archived = p.ArchivedAt is { } a ? Day(DateOnly.FromDateTime(a.UtcDateTime)) : null,
-                goal = Short(p.Goal, 200),
-                recentActivity = p.Log.Where(e => !e.Auto).TakeLast(3).Select(e => $"{Day(DateOnly.FromDateTime(e.At.UtcDateTime))}: {Short(e.Text, 200)}"),
-            }),
         }, Json);
     }
 
@@ -284,51 +251,6 @@ public class AssistantToolbox
         return $"Recorded as {change.Id}.";
     }
 
-    public record ProposeProjectUpdateInput(string? ProjectId, string? Activity, string? Health);
-
-    public string ProposeProjectUpdate(ProposeProjectUpdateInput input)
-    {
-        if (!Guid.TryParse(input.ProjectId, out var id) || Projects.FirstOrDefault(p => p.Id == id) is not { } project)
-            return ArchivedProjects.Any(p => p.Id == id)
-                ? "Refused: that project is archived. Only restore it if the user asked to."
-                : "Refused: no project has that projectId. Use find_projects to get the id.";
-        var text = string.IsNullOrWhiteSpace(input.Activity) ? null : input.Activity.Trim();
-        if (text?.Length > MaxTextLength)
-            return $"Refused: the activity line can be at most {MaxTextLength} characters.";
-        ProjectHealth? health = null;
-        if (!string.IsNullOrWhiteSpace(input.Health))
-        {
-            if (!Enum.TryParse<ProjectHealth>(input.Health.Replace("_", ""), true, out var parsed) || !Enum.IsDefined(parsed))
-                return "Refused: health must be on_track, needs_attention or blocked.";
-            if (parsed != project.Health)
-                health = parsed;
-        }
-        if (text is null && health is null)
-            return "Refused: give an activity line, a new health, or both.";
-
-        var fields = health is { } h ? new List<FieldChange> { new("health", Snake(project.Health), Snake(h)) } : [];
-        var change = new AssistantChange(NextId(), "project_update", project.Name, fields, text, project.Id, project.UpdatedAt, null, null, health, null);
-        _changes.Add(change);
-        return $"Recorded as {change.Id}.";
-    }
-
-    // Restore: bring an archived project back to the board instead of archiving one.
-    public record ProposeProjectArchiveInput(string? ProjectId, bool? Restore);
-
-    public string ProposeProjectArchive(ProposeProjectArchiveInput input)
-    {
-        var restore = input.Restore == true;
-        if (!Guid.TryParse(input.ProjectId, out var id)
-            || (restore ? ArchivedProjects : Projects).FirstOrDefault(p => p.Id == id) is not { } project)
-            return restore
-                ? "Refused: no archived project has that projectId. Use find_projects with archived: true to get the id."
-                : "Refused: no project on the board has that projectId. Use find_projects to get the id.";
-        _changes.RemoveAll(c => c.TargetId == id && c.Kind is "project_archive" or "project_restore");
-        var change = new AssistantChange(NextId(), restore ? "project_restore" : "project_archive", project.Name, [], null, project.Id, project.UpdatedAt, null, null, null, null);
-        _changes.Add(change);
-        return $"Recorded as {change.Id}.";
-    }
-
     public record ProposeWorkoutInput(string? Date, string? CategoryId, string? Activity, List<string>? Items, int? DurationMinutes, double? DistanceMiles, string? Notes);
 
     public string ProposeWorkout(ProposeWorkoutInput input)
@@ -412,8 +334,6 @@ public class AssistantToolbox
         "task_update" => $"update task \"{c.Title}\" ({c.TargetId}): " + string.Join("; ", c.Fields.Select(f => $"{f.Field} {f.Before ?? "none"} → {f.After ?? "none"}")),
         "task_create" => $"add task \"{c.Title}\" " + string.Join("; ", c.Fields.Select(f => $"{f.Field} {f.After}")),
         "task_activity" => $"add to the activity of task \"{c.Title}\" ({c.TargetId}): \"{c.Text}\"",
-        "project_update" => $"project \"{c.Title}\" ({c.TargetId}):" + (c.Text is null ? "" : $" add activity \"{c.Text}\"") +
-            (c.Health is { } h ? $" set health {Snake(h)}" : ""),
         "workout_create" => $"log workout {c.Title}, " + string.Join("; ", c.Fields.Select(f => $"{f.Field} {f.After}")),
         _ => c.Kind,
     };

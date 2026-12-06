@@ -1,4 +1,6 @@
-# Builds every pull request, and deploys to Cloud Run on every push to main.
+# Builds and tests every pull request, and deploys to Cloud Run on every push to main: the same image as two
+# services, the personal app (knowledgebase-api, APP_MODE=personal) and the projects site
+# (knowledgebase-projects, APP_MODE=projects). See src/KnowledgeBase.Api/SiteMode.cs.
 # A deploy can also be started by hand: Actions → Build and deploy → Run workflow.
 # One-time GCP setup: see setup-github-deploy.sh.
 name: Build and deploy
@@ -13,6 +15,7 @@ env:
   PROJECT_ID: modular-primer-511321-h2
   REGION: us-central1
   SERVICE: knowledgebase-api
+  PROJECTS_SERVICE: knowledgebase-projects
 
 jobs:
   build:
@@ -23,6 +26,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet build src/KnowledgeBase.Api -c Release
+      - run: dotnet test tests/KnowledgeBase.Api.Tests -c Release
 
   deploy:
     needs: build
@@ -56,6 +60,38 @@ jobs:
             -t "$IMAGE" .
           docker push "$IMAGE"
 
+      # The projects site goes first, so projects are never missing from both sites at once. It signs in with the
+      # same Google client and allowlist as the personal app, and writes reports with the same Anthropic key, so
+      # those are copied from the personal app's service on every deploy. Without ALLOWED_EMAILS the app refuses
+      # to start, so the deploy stops here before anything is opened to the internet.
+      - name: Deploy the projects site
+        run: |
+          ENV_JSON=$(gcloud run services describe "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --format json \
+            | jq -c '.spec.template.spec.containers[0].env // []')
+          ALLOWED=$(jq -r '.[] | select(.name == "ALLOWED_EMAILS") | .value // empty' <<<"$ENV_JSON")
+          CLIENT=$(jq -r '.[] | select(.name == "GOOGLE_CLIENT_ID") | .value // empty' <<<"$ENV_JSON")
+          KEY_SECRET=$(jq -r '.[] | select(.name == "ANTHROPIC_API_KEY") | .valueFrom.secretKeyRef.name // empty' <<<"$ENV_JSON")
+          SECRETS=()
+          if [ -n "$KEY_SECRET" ]; then SECRETS=(--update-secrets "ANTHROPIC_API_KEY=$KEY_SECRET:latest"); fi
+          gcloud run deploy "$PROJECTS_SERVICE" \
+            --image "$IMAGE" \
+            --project "$PROJECT_ID" \
+            --region "$REGION" \
+            --service-account "knowledgebase-api@$PROJECT_ID.iam.gserviceaccount.com" \
+            --update-env-vars "^;^FIRESTORE_PROJECT_ID=$PROJECT_ID;APP_MODE=projects;ALLOWED_EMAILS=$ALLOWED;GOOGLE_CLIENT_ID=$CLIENT" \
+            "${SECRETS[@]}" \
+            --max-instances 2 \
+            --memory 512Mi \
+            --cpu-boost \
+            --quiet
+          gcloud run services add-iam-policy-binding "$PROJECTS_SERVICE" \
+            --project "$PROJECT_ID" \
+            --region "$REGION" \
+            --member allUsers \
+            --role roles/run.invoker \
+            --quiet
+          echo "Projects site: $(gcloud run services describe "$PROJECTS_SERVICE" --project "$PROJECT_ID" --region "$REGION" --format 'value(status.url)')"
+
       # ALLOWED_EMAILS and GOOGLE_CLIENT_ID are already set on the service and are kept.
       # The app refuses to start without ALLOWED_EMAILS, so a misconfigured deploy fails
       # here, before the service is opened to the internet below.
@@ -66,7 +102,7 @@ jobs:
             --project "$PROJECT_ID" \
             --region "$REGION" \
             --service-account "knowledgebase-api@$PROJECT_ID.iam.gserviceaccount.com" \
-            --update-env-vars "FIRESTORE_PROJECT_ID=$PROJECT_ID" \
+            --update-env-vars "FIRESTORE_PROJECT_ID=$PROJECT_ID,APP_MODE=personal" \
             --max-instances 2 \
             --memory 512Mi \
             --cpu-boost \

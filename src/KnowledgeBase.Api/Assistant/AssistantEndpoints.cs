@@ -34,7 +34,7 @@ public static class AssistantEndpoints
         // Plans changes for a request (or refines a plan) without changing anything: the answer is the plan
         // to preview, which the server keeps until it is submitted.
         app.MapPost("/assistant/plan", async (PlanRequest request, IAssistantPlanner planner, IAssistantStore store,
-            ITaskStore tasks, IProjectStore projects, IWorkoutStore workouts, IWorkoutConfigStore workoutConfig, ISettingsStore settings) =>
+            ITaskStore tasks, IWorkoutStore workouts, IWorkoutConfigStore workoutConfig, ISettingsStore settings) =>
         {
             if (!planner.Enabled)
                 return Results.BadRequest(new { error = "The assistant isn't set up (no ANTHROPIC_API_KEY)." });
@@ -57,7 +57,7 @@ public static class AssistantEndpoints
                 await PurgeOldAsync(store);
 
             var today = request.Today ?? plan?.Today ?? DateOnly.FromDateTime(DateTime.UtcNow);
-            var toolbox = await AssistantToolbox.LoadAsync(today, plan?.Changes ?? [], tasks, projects, workouts, workoutConfig, settings);
+            var toolbox = await AssistantToolbox.LoadAsync(today, plan?.Changes ?? [], tasks, workouts, workoutConfig, settings);
 
             // Not tied to the request, so a dropped connection doesn't waste a half-finished plan... but bounded.
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
@@ -91,7 +91,7 @@ public static class AssistantEndpoints
         // Carries out exactly the previewed changes you left ticked, once. A task or project changed since
         // the preview is left alone (reported as skipped).
         app.MapPost("/assistant/plans/{id:guid}/apply", async (Guid id, ApplyRequest request, IAssistantStore store,
-            ITaskStore tasks, IProjectStore projects, IWorkoutStore workouts, IWorkoutConfigStore workoutConfig) =>
+            ITaskStore tasks, IWorkoutStore workouts, IWorkoutConfigStore workoutConfig) =>
         {
             if (await store.GetPlanAsync(id) is not { } plan)
                 return Results.NotFound();
@@ -110,7 +110,7 @@ public static class AssistantEndpoints
             var lines = new List<string>();
             foreach (var change in chosen)
             {
-                var (step, reason) = await ApplyAsync(change, tasks, projects, workouts, config);
+                var (step, reason) = await ApplyAsync(change, tasks, workouts, config);
                 if (step is null)
                 {
                     results.Add(new(change.Id, "skipped", reason));
@@ -141,7 +141,7 @@ public static class AssistantEndpoints
 
         // Reverses a submitted batch, as far as nothing was changed by hand since.
         app.MapPost("/assistant/batches/{id:guid}/undo", async (Guid id, IAssistantStore store,
-            ITaskStore tasks, IProjectStore projects, IWorkoutStore workouts) =>
+            ITaskStore tasks, IWorkoutStore workouts) =>
         {
             if (await store.GetBatchAsync(id) is not { } batch)
                 return Results.NotFound();
@@ -153,7 +153,7 @@ public static class AssistantEndpoints
             // Last change first.
             for (var i = batch.Steps.Count - 1; i >= 0; i--)
             {
-                if (await UndoAsync(batch.Steps[i], tasks, projects, workouts) is { } reason)
+                if (await UndoAsync(batch.Steps[i], tasks, workouts) is { } reason)
                     skipped.Add($"{batch.Lines.ElementAtOrDefault(i) ?? batch.Steps[i].Kind}: {reason}");
                 else
                     undone++;
@@ -167,7 +167,7 @@ public static class AssistantEndpoints
 
     // ---------- applying ----------
 
-    private static async Task<(UndoStep? Step, string? Reason)> ApplyAsync(AssistantChange change, ITaskStore tasks, IProjectStore projects,
+    private static async Task<(UndoStep? Step, string? Reason)> ApplyAsync(AssistantChange change, ITaskStore tasks,
         IWorkoutStore workouts, WorkoutConfig config)
     {
         var now = DateTimeOffset.UtcNow;
@@ -205,39 +205,6 @@ public static class AssistantEndpoints
                 if (!await tasks.AddLogAsync(taskId, entry))
                     return (null, "The task was deleted.");
                 return (new UndoStep(change.Kind, taskId, null, null, false, null, entry.Id, null), null);
-            }
-            case "project_update" when change.TargetId is { } projectId:
-            {
-                if (await projects.GetAsync(projectId) is not { } project)
-                    return (null, "The project was deleted.");
-                ProjectHealth? healthBefore = null;
-                DateTimeOffset? appliedAt = null;
-                if (change.Health is { } health && health != project.Health)
-                {
-                    healthBefore = project.Health;
-                    appliedAt = now;
-                    await projects.UpdateAsync(project with { Health = health, UpdatedAt = now });
-                    await projects.AddLogAsync(projectId, new ProjectLogEntry(Guid.NewGuid(), now,
-                        $"Health: {ProjectEndpoints.HealthNames[project.Health]} → {ProjectEndpoints.HealthNames[health]}", Auto: true));
-                }
-                Guid? entryId = null;
-                if (change.Text is { } text)
-                {
-                    var entry = new ProjectLogEntry(Guid.NewGuid(), now, text, Auto: false);
-                    await projects.AddLogAsync(projectId, entry);
-                    entryId = entry.Id;
-                }
-                return (new UndoStep(change.Kind, projectId, appliedAt, null, false, healthBefore, entryId, null), null);
-            }
-            case "project_archive" or "project_restore" when change.TargetId is { } projectId:
-            {
-                if (await projects.GetAsync(projectId) is not { } project)
-                    return (null, "The project was deleted.");
-                var archive = change.Kind == "project_archive";
-                if (project.ArchivedAt is not null == archive)
-                    return (null, archive ? "The project was already archived." : "The project was already restored.");
-                var saved = await ProjectEndpoints.SetArchivedAsync(projects, project, archive, now);
-                return (new UndoStep(change.Kind, projectId, saved.UpdatedAt, null, false, null, null, null), null);
             }
             case "workout_create" when change.Workout is { } draft:
             {
@@ -277,7 +244,7 @@ public static class AssistantEndpoints
     // ---------- undoing ----------
 
     // Null when undone; otherwise why it was left as it is.
-    private static async Task<string?> UndoAsync(UndoStep step, ITaskStore tasks, IProjectStore projects, IWorkoutStore workouts)
+    private static async Task<string?> UndoAsync(UndoStep step, ITaskStore tasks, IWorkoutStore workouts)
     {
         switch (step.Kind)
         {
@@ -303,31 +270,6 @@ public static class AssistantEndpoints
             case "task_activity" when step.LogEntryId is { } entryId:
                 await tasks.RemoveLogAsync(step.TargetId, entryId);
                 return null;
-            case "project_update":
-            {
-                if (step.LogEntryId is { } entryId)
-                    await projects.RemoveLogAsync(step.TargetId, entryId);
-                if (step.HealthBefore is not { } health)
-                    return null;
-                if (await projects.GetAsync(step.TargetId) is not { } project)
-                    return "the project was deleted";
-                if (project.UpdatedAt != step.AppliedUpdatedAt)
-                    return "the project's health was changed since";
-                var now = DateTimeOffset.UtcNow;
-                await projects.UpdateAsync(project with { Health = health, UpdatedAt = now });
-                await projects.AddLogAsync(project.Id, new ProjectLogEntry(Guid.NewGuid(), now,
-                    $"Health: {ProjectEndpoints.HealthNames[project.Health]} → {ProjectEndpoints.HealthNames[health]}", Auto: true));
-                return null;
-            }
-            case "project_archive" or "project_restore":
-            {
-                if (await projects.GetAsync(step.TargetId) is not { } project)
-                    return "the project was deleted";
-                if (project.UpdatedAt != step.AppliedUpdatedAt)
-                    return "the project was changed since";
-                await ProjectEndpoints.SetArchivedAsync(projects, project, step.Kind != "project_archive", DateTimeOffset.UtcNow);
-                return null;
-            }
             case "workout_create":
             {
                 if (await workouts.GetAsync(step.TargetId) is not { } workout)
@@ -337,6 +279,9 @@ public static class AssistantEndpoints
                 await workouts.DeleteAsync(workout.Id);
                 return null;
             }
+            // Project changes from before projects moved to their own site (SiteMode) stay as they are.
+            case "project_update" or "project_archive" or "project_restore":
+                return "projects are on the projects site now";
             default:
                 return "nothing to undo";
         }
