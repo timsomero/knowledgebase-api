@@ -2,7 +2,7 @@
 // network channels (2.1, 4.1, 7.1, 20.1, 50.1 and 62.1; the server picks them) for the next five hours as a
 // grid (channels down the left, time across, scroll sideways), and searches the next two days for a show on them. Listings come from GET /tv/now and GET /tv/search (Tv/ on the
 // server); times are shown in Detroit time wherever the phone happens to be. Above it, Watch live plays free
-// news and NASA streams from YouTube (see LIVE_CHANNELS below).
+// news streams from YouTube (see LIVE_CHANNELS below).
 // Uses $, api and showError from app.js.
 
 const TV_ZONE = 'America/Detroit';
@@ -193,8 +193,6 @@ const LIVE_CHANNELS = [
   { name: 'NBC News', id: 'UCeY0bbntWzzVIaj2z3QigXg' },
   { name: 'CBS News', id: 'UC8p1vwvWtl6T73JiExfWs1g' },
   { name: 'Bloomberg', id: 'UCIALMKvObZNtJ6AmdCLP7Lg' },
-  { name: 'Sky News', id: 'UCoMdktPbSTixAyNGwb-UYkQ' },
-  { name: 'NASA', id: 'UCLA_DiR1FfKNvjuUpBHmylQ' },
 ];
 let liveChannel = null;
 
