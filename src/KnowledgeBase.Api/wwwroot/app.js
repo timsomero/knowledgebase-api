@@ -878,13 +878,13 @@ function siteHome(screen) {
 // ---------- screens ----------
 
 // The screen is chosen by the URL hash, so the phone's back button moves between screens. The tab bar at
-// the bottom opens the six main ones; the others have a back link to their tab:
-//   (none) Tasks · #projects Projects · #notes Notes · #ideas Ideas · #workout Workouts · #settings Settings
+// the bottom opens the main ones (the projects site has none); the others have a back link to their tab:
+//   (none) Tasks · #projects Projects · #notes Notes · #ideas Ideas · #workout Workouts · #tv TV guide · #settings Settings
 //   #project/<id> a project's page (#project/new adds one) · #projects/archived archived projects
 //   #report the leadership report
 //   #reports Saved reports · #reports/<id> a saved report
 //   #ideas All ideas · #idea/<id> an idea (#idea/new catches one) · #followup/<id> a follow-up email for a task
-//   #notes All notes · #note/<id> a note (#note/new starts one) · #tv the TV guide (the TV button on Notes)
+//   #notes All notes · #note/<id> a note (#note/new starts one)
 //   #workout/config Config · #workout/<id> Edit workout
 const SCREENS = ['app', 'projects', 'settings', 'project-page', 'report', 'reports', 'saved-report', 'ideas', 'idea', 'notes', 'note', 'tv', 'followup', 'workout', 'workout-config', 'workout-edit'];
 const TABS = {
@@ -899,7 +899,7 @@ const TABS = {
   idea: { tab: 'ideas', back: ['#ideas', 'Ideas'] },
   notes: { tab: 'notes', title: 'Notes' },
   note: { tab: 'notes', back: ['#notes', 'Notes'] },
-  tv: { tab: 'notes', back: ['#notes', 'Notes'] },
+  tv: { tab: 'tv', title: 'TV guide' },
   followup: { tab: 'tasks', back: ['#', 'Tasks'] },
   'saved-report': { tab: 'settings', back: ['#reports', 'Saved reports'] },
   'workout-config': { tab: 'workouts', back: ['#workout', 'Workouts'] },
@@ -935,7 +935,7 @@ function renderAvatar() {
 const TAB_KEY = 'kb_tab';
 try {
   const lastTab = localStorage.getItem(TAB_KEY);
-  if (!location.hash && ['#projects', '#workout', '#settings'].includes(lastTab) && !(site === 'personal' && lastTab === '#projects'))
+  if (!location.hash && ['#projects', '#workout', '#tv', '#settings'].includes(lastTab) && !(site === 'personal' && lastTab === '#projects'))
     history.replaceState(null, '', lastTab);
 } catch { /* storage unavailable */ }
 
