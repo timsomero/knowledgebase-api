@@ -9,8 +9,8 @@ namespace KnowledgeBase.Api.Assistant;
 //  - "task_update": Task holds the fields to change on the task TargetId.
 //  - "task_create": NewTask is the task to add.
 //  - "task_activity": Text is a line for the task TargetId's activity.
-//  - "project_update": Text (a line for the project's activity) and/or Health, on the project TargetId.
-//  - "project_archive" / "project_restore": archives the project TargetId, or brings it back to the board.
+//  - "project_update", "project_archive", "project_restore": only in history from before projects moved to
+//    their own site (SiteMode); the assistant no longer drafts them.
 //  - "workout_create": Workout is the workout to log.
 // Title and Fields are for the preview: what it is (a task's title, a project's name, "Cardio: Cycling") and,
 // field by field, the value before and after (dates as yyyy-MM-dd; the web app words them).

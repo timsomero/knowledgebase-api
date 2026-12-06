@@ -1,5 +1,6 @@
-// The Settings screen (#settings): the work categories offered when adding a task in Work mode, and note
-// folders (rename or delete). noteFolders and notes come from notes.js.
+// The Settings screen (#settings): the work categories offered when adding a task in Work mode (on the
+// projects site, a project; each site keeps its own list), and note folders (rename or delete).
+// noteFolders and notes come from notes.js.
 // Uses $, api, showError, renderMode and settings from app.js, and setStatus from workouts.js.
 
 async function loadSettings() {
@@ -16,8 +17,11 @@ async function showSettings() {
     return showError(err);
   }
   renderSettings();
-  renderNoteFolderSettings();
-  showAssistantHistory(); // assistant.js
+  // Note folders and the assistant are only on the personal site (app.js).
+  if (site === 'personal') {
+    renderNoteFolderSettings();
+    showAssistantHistory(); // assistant.js
+  }
 }
 
 // Saves after each change; on failure the screen goes back to what is saved.

@@ -8,8 +8,6 @@ namespace KnowledgeBase.Api.Assistant;
 // It understands only a few shapes of request, through the same toolbox Claude uses:
 //  - "move/push (personal|work) tasks due today to <weekday|tomorrow>"
 //  - "<minutes> minutes <cardio activity> [<miles> miles]" and muscle group names from the checklist category
-//  - "<project name>: <activity>" (or "on <project name>, <activity>"); two matching projects ask which one
-//  - "archive <project name>" / "restore <project name>"
 //  - "leave <words> alone" while refining drops the task update whose title has those words
 // Text containing "[offline]" behaves as if the assistant were unreachable.
 public partial class LocalAssistantPlanner : IAssistantPlanner
@@ -30,10 +28,6 @@ public partial class LocalAssistantPlanner : IAssistantPlanner
             return new PlannerResult(Summary(toolbox), null, []);
         }
 
-        // An answer to "which project?" continues the request it was asked about.
-        if (history.Count >= 2 && history[^1].Role == "assistant")
-            return PlanProject(history[^2].Text, message, toolbox) ?? new PlannerResult(Summary(toolbox), null, []);
-
         if (text.Contains("due today") && Target(text, toolbox.Today) is { } target)
         {
             var area = text.Contains("work") ? "work" : text.Contains("personal") ? "personal" : null;
@@ -44,23 +38,8 @@ public partial class LocalAssistantPlanner : IAssistantPlanner
             return new PlannerResult(toolbox.Changes.Count == 0 ? $"No {area ?? "open"} tasks are due today ({today})." : Summary(toolbox), null, []);
         }
 
-        if (ArchiveLine().Match(message.Trim()) is { Success: true } archive)
-        {
-            var restore = !archive.Groups[1].Value.Equals("archive", StringComparison.OrdinalIgnoreCase);
-            var name = archive.Groups[2].Value.Trim();
-            var found = (restore ? toolbox.ArchivedProjects : toolbox.Projects)
-                .FirstOrDefault(p => p.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
-            if (found is null)
-                return new PlannerResult($"No {(restore ? "archived " : "")}project matches \"{name}\".", null, []);
-            toolbox.ProposeProjectArchive(new(found.Id.ToString(), restore));
-            return new PlannerResult(Summary(toolbox), null, []);
-        }
-
         var workouts = PlanWorkouts(text, toolbox);
-        var project = PlanProject(message, null, toolbox);
-        if (project?.Question is not null)
-            return project;
-        if (workouts || project is not null)
+        if (workouts)
             return new PlannerResult(Summary(toolbox), null, []);
 
         return new PlannerResult("The stand-in assistant didn't understand that. Try \"push personal tasks due today to Monday\".", null, []);
@@ -92,26 +71,6 @@ public partial class LocalAssistantPlanner : IAssistantPlanner
         return any;
     }
 
-    // "<name>: <activity>" or "on <name>, <activity>". Answer is the user's reply to "which project?".
-    private static PlannerResult? PlanProject(string request, string? answer, AssistantToolbox toolbox)
-    {
-        var match = ProjectLine().Match(request);
-        if (!match.Success)
-            return null;
-        var name = match.Groups[1].Value.Trim();
-        var activity = match.Groups[2].Value.Trim();
-        var candidates = toolbox.Projects
-            .Where(p => p.Name.Contains(answer?.Trim() ?? name, StringComparison.OrdinalIgnoreCase)
-                        || (answer is null && name.Split(' ').Any(w => w.Length > 3 && p.Name.Contains(w, StringComparison.OrdinalIgnoreCase))))
-            .ToList();
-        if (candidates.Count == 0)
-            return null;
-        if (candidates.Count > 1)
-            return new PlannerResult("", $"Which project do you mean? {candidates.Count} match \"{name}\".", candidates.Select(p => p.Name).Take(4).ToList());
-        toolbox.ProposeProjectUpdate(new(candidates[0].Id.ToString(), char.ToUpperInvariant(activity[0]) + activity[1..], null));
-        return new PlannerResult(Summary(toolbox), null, []);
-    }
-
     private static DateOnly? Target(string text, DateOnly today)
     {
         if (text.Contains("tomorrow"))
@@ -133,9 +92,6 @@ public partial class LocalAssistantPlanner : IAssistantPlanner
         var n => $"{n} changes",
     };
 
-    [GeneratedRegex(@"^(archive|restore|unarchive) (?:the )?(.+?)(?: project)?\.?$", RegexOptions.IgnoreCase)]
-    private static partial Regex ArchiveLine();
-
     [GeneratedRegex(@"leave (?:the )?(.+?)(?: one| task)? alone")]
     private static partial Regex LeaveAlone();
 
@@ -145,6 +101,4 @@ public partial class LocalAssistantPlanner : IAssistantPlanner
     [GeneratedRegex(@"(\d+(?:\.\d+)?)\s*(?:mi|miles)\b")]
     private static partial Regex Miles();
 
-    [GeneratedRegex(@"^(?:on |for )?(?:the )?([^:,]{3,60}?)(?: project)?[:,]\s*(.+)$", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
-    private static partial Regex ProjectLine();
 }

@@ -5,6 +5,24 @@ A small ASP.NET Core REST API, packaged as a Docker container, intended to run o
 - Google Cloud project: **KnowledgeBase API Project** (`modular-primer-511321-h2`)
 - Architecture overview with diagrams: [docs/architecture.md](docs/architecture.md)
 
+## Two sites
+
+The same app runs as two Cloud Run services, sharing one Firestore database, picked by `APP_MODE`
+(`src/KnowledgeBase.Api/SiteMode.cs`):
+
+| Site | Service | `APP_MODE` | Has |
+|------|---------|------------|-----|
+| Personal app | `knowledgebase-api` | `personal` (the default) | Tasks, notes, ideas, workouts, Ask, TV guide, sports ticker, Settings |
+| Projects site | `knowledgebase-projects` | `projects` | The projects board, the leadership report, saved reports, its own Settings |
+
+Each site maps only its own endpoints, so the other site's answer **404** (`tests/` checks every one).
+The projects site has no tab bar, no assistant and no photos, and its Settings show only its work
+categories (its own list in `settings/projects`, which starts as a copy of the personal app's
+`settings/default`), saved reports and the account. Each site is its own address, so signing in on
+one doesn't sign you in on the other. The tables below list every endpoint; the projects ones exist
+only on the projects site, the rest only on the personal app (`/settings`, `/config`, `/session`,
+`/health` and `/info` are on both).
+
 ## Endpoints
 
 | Method | Path          | Description          |
@@ -107,7 +125,7 @@ A small ASP.NET Core REST API, packaged as a Docker container, intended to run o
 
 ### Projects board
 
-The **Projects** tab in the bottom tab bar shows long-running work projects
+The projects site (above) opens on the board of long-running work projects,
 as tiles; tapping one opens its page with notes and an activity log.
 
 ```json
@@ -323,6 +341,7 @@ every device.
 
 | Setting | Meaning |
 |---------|---------|
+| `APP_MODE` | `personal` (default) or `projects`: which site this service is (see [Two sites](#two-sites)). |
 | `ALLOWED_EMAILS`   | Google accounts allowed to use the API. Required when Firestore is used; the app refuses to start without it. |
 | `GOOGLE_CLIENT_ID` | OAuth client ID the web app signs in with. |
 | `PHOTO_BUCKET` | Optional. The Cloud Storage bucket for task photos (see `setup-photos.sh`); without it photos are off. |
@@ -342,6 +361,7 @@ In the Google Cloud console for project `modular-primer-511321-h2`:
 2. **Google Auth Platform → Clients → Create client**: type **Web application**, with
    **Authorized JavaScript origins**:
    - `https://knowledgebase-api-831913024648.us-central1.run.app`
+   - `https://knowledgebase-projects-831913024648.us-central1.run.app` (the projects site)
    - `http://localhost:8081` (for local testing with sign-in)
 3. Copy the client ID (`….apps.googleusercontent.com`); it is not a secret.
 
@@ -373,8 +393,11 @@ Then open http://localhost:8081/health
 
 ### Automatically from GitHub
 
-Every push to `main` (including merging a pull request) builds and deploys the service with
-GitHub Actions (`.github/workflows/deploy.yml`). Pull requests are only built, as a check.
+Every push to `main` (including merging a pull request) builds, tests and deploys both services with
+GitHub Actions (`.github/workflows/deploy.yml`): the projects site first, then the personal app. The
+projects site copies `ALLOWED_EMAILS`, `GOOGLE_CLIENT_ID` and the Anthropic key from the personal
+app's service on each deploy, so it needs no setup of its own beyond its origin on the OAuth client
+(see [Sign-in](#sign-in)). Pull requests are only built and tested, as a check.
 To redeploy by hand, use **Actions → Build and deploy → Run workflow** (works from the GitHub app).
 
 GitHub signs in to Google with Workload Identity Federation, so no keys are stored anywhere.

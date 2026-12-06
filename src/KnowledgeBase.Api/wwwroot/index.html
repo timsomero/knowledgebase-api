@@ -371,7 +371,7 @@
 
     <section id="settings" hidden>
       <h3 class="section-title">Work categories</h3>
-      <p class="muted">You pick one of these for every task you add in Work mode. Removing one keeps the tasks already in it.</p>
+      <p id="work-categories-explain" class="muted">You pick one of these for every task you add in Work mode. Removing one keeps the tasks already in it.</p>
       <p id="settings-status" class="form-status" role="status"></p>
       <div class="row category-pick">
         <select id="work-categories" aria-label="Work categories"></select>
@@ -381,12 +381,14 @@
         <input name="name" placeholder="Add a category…" aria-label="New work category" autocomplete="off" maxlength="60" required>
         <button type="submit">Add</button>
       </form>
-      <h3 class="section-title settings-reports-title">Note folders</h3>
-      <p id="note-folders-status" class="form-status" role="status"></p>
-      <div class="row category-pick">
-        <select id="settings-note-folders" aria-label="Note folders"></select>
-        <button type="button" id="rename-note-folder" class="secondary-outline">Rename</button>
-        <button type="button" id="delete-note-folder" class="danger">Delete</button>
+      <div id="note-folders-box">
+        <h3 class="section-title settings-reports-title">Note folders</h3>
+        <p id="note-folders-status" class="form-status" role="status"></p>
+        <div class="row category-pick">
+          <select id="settings-note-folders" aria-label="Note folders"></select>
+          <button type="button" id="rename-note-folder" class="secondary-outline">Rename</button>
+          <button type="button" id="delete-note-folder" class="danger">Delete</button>
+        </div>
       </div>
       <div id="assistant-history-box" hidden>
         <h3 class="section-title settings-reports-title">Assistant history</h3>
@@ -396,8 +398,10 @@
         <button type="button" id="assistant-history-clear" class="danger-outline assistant-history-clear" hidden>Clear history</button>
         <p id="assistant-history-status" class="form-status" role="status"></p>
       </div>
-      <h3 class="section-title settings-reports-title">Reports</h3>
-      <a class="settings-link" href="#reports"><span>Saved reports</span><span><span id="settings-reports-count" class="count"></span> ›</span></a>
+      <div id="saved-reports-box" hidden>
+        <h3 class="section-title settings-reports-title">Reports</h3>
+        <a class="settings-link" href="#reports"><span>Saved reports</span><span><span id="settings-reports-count" class="count"></span> ›</span></a>
+      </div>
       <div id="account" hidden>
         <h3 class="section-title">Account</h3>
         <div class="account-row">
@@ -495,7 +499,7 @@
         <span class="ask-examples-title">Try saying</span>
         <button type="button" class="ask-example">Did 45 minutes on the bike, about 12 miles, then back and biceps</button>
         <button type="button" class="ask-example">Push my personal tasks due today to Monday</button>
-        <button type="button" class="ask-example">On DR failover, we met today and agreed to move the test to December 3</button>
+        <button type="button" class="ask-example">Mark the dentist appointment done</button>
       </div>
       <p class="muted ask-note">Nothing changes until you press Submit.</p>
     </div>
