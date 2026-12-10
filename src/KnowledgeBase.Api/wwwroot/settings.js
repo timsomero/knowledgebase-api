@@ -1,5 +1,5 @@
-// The Settings screen (#settings): the work categories offered when adding a task in Work mode (on the
-// projects site, a project; each site keeps its own list), and note folders (rename or delete).
+// The Settings screen (#settings): on the projects site, the work categories offered for each project;
+// on the personal site, note folders (rename or delete).
 // noteFolders and notes come from notes.js.
 // Uses $, api, showError, renderMode and settings from app.js, and setStatus from workouts.js.
 

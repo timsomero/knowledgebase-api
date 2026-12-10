@@ -38,10 +38,6 @@
 
     <section id="app" hidden>
       <div class="mode-row">
-        <div class="segmented mode-switch" id="mode-switch" role="group" aria-label="Mode">
-          <button type="button" data-mode="personal" aria-pressed="true">Personal</button>
-          <button type="button" data-mode="work" aria-pressed="false">Work</button>
-        </div>
         <a id="open-idea" class="idea-button" href="#ideas" aria-label="Ideas"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg></a>
         <a id="open-notes" class="notes-button" href="#notes" aria-label="Notes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18"/><path d="M4 7h3M4 12h3M4 17h3"/><path d="M10 8h5M10 12h5"/></svg></a>
       </div>
@@ -381,8 +377,9 @@
     </section>
 
     <section id="settings" hidden>
+      <div id="work-categories-box">
       <h3 class="section-title">Work categories</h3>
-      <p id="work-categories-explain" class="muted">You pick one of these for every task you add in Work mode. Removing one keeps the tasks already in it.</p>
+      <p class="muted">You pick one of these for every project. Removing one keeps the projects already in it.</p>
       <p id="settings-status" class="form-status" role="status"></p>
       <div class="row category-pick">
         <select id="work-categories" aria-label="Work categories"></select>
@@ -392,6 +389,7 @@
         <input name="name" placeholder="Add a category…" aria-label="New work category" autocomplete="off" maxlength="60" required>
         <button type="submit">Add</button>
       </form>
+      </div>
       <div id="note-folders-box">
         <h3 class="section-title settings-reports-title">Note folders</h3>
         <p id="note-folders-status" class="form-status" role="status"></p>

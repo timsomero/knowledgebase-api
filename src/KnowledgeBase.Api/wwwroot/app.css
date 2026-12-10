@@ -212,11 +212,8 @@ summary { color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .segmented button { border: 0; border-radius: 0; background: none; color: var(--text); padding: 8px 12px; }
 .segmented button.active { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
-/* Personal | Work, at the top of the Tasks screen. */
-.mode-row { display: flex; gap: 8px; margin-bottom: 14px; }
-.mode-switch { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
-.mode-switch button { height: 38px; padding: 0; border: 0; border-radius: 0; background: var(--surface); color: var(--text); font-size: 15px; }
-.mode-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 800; }
+/* The Ideas and Notes buttons at the top of the Tasks screen. */
+.mode-row { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
 /* Work mode uses the same colors as Personal; it only adds the category picker. */
 .task-category-select { margin-bottom: 8px; border: 1px solid var(--charcoal); }
 .task-category-select.is-empty { color: var(--muted); }
@@ -924,6 +921,7 @@ body.viewer-open { overflow: hidden; }
 .saved-reports-link { display: block; margin: -6px 0 14px; text-align: center; font-size: 0.9rem; color: var(--blue); text-decoration: none; }
 .count { color: var(--muted); font-variant-numeric: tabular-nums; }
 #settings .settings-reports-title { margin-top: 24px; }
+#work-categories-box[hidden] + #note-folders-box > .section-title { margin-top: 0; }
 .settings-link { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin-bottom: 8px; padding: 0 12px; border: 1px solid var(--border); color: var(--text); text-decoration: none; }
 #reports { display: grid; gap: 8px; }
 #reports[hidden] { display: none; }

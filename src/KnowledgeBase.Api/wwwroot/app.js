@@ -192,45 +192,25 @@ async function updateTask(id, changes, { quiet = false } = {}) {
   }
 }
 
-// ---------- Personal / Work / Work Projects ----------
+const MODE_KEY_OLD = 'kb_mode';
 
-// The switch at the top of the Tasks screen. Each device remembers its own choice: the work computer can
-// stay on Work while the phone stays Personal. Personal and Work are two separate task lists (work tasks
-// have a category from Settings).
-const MODE_KEY = 'kb_mode';
-const MODES = ['personal', 'work'];
-let mode = (() => {
-  try {
-    const saved = localStorage.getItem(MODE_KEY);
-    // Earlier builds had Projects on this switch; it is its own tab now, so open that tab once.
-    const wasProjects = saved === 'projects' || (saved === 'work' && localStorage.getItem('kb_work_view') === 'projects');
-    if (wasProjects) {
-      localStorage.setItem(MODE_KEY, 'work');
-      localStorage.removeItem('kb_work_view');
-      if (!location.hash) history.replaceState(null, '', '#projects');
-      return 'work';
-    }
-    return MODES.includes(saved) ? saved : 'personal';
-  } catch { return 'personal'; }
-})();
+// ---------- Personal only ----------
 
-function setMode(value) {
-  mode = value;
-  try {
-    localStorage.setItem(MODE_KEY, mode);
-    localStorage.removeItem('kb_work_view');
-  } catch { /* storage unavailable */ }
-  expandedId = null;
-  renderMode();
-  render();
-}
+// The Tasks screen used to have a Personal | Work switch. Work tasks aren't tracked here any more, so the
+// screen always shows one list: tasks saved on the Work side show up in it like any other task, still
+// labelled with their category, and their edit form offers "→ Personal". Nothing is deleted or hidden.
+const mode = 'personal';
+try {
+  // Earlier builds had Projects on the switch; it is its own tab now, so open that tab once.
+  if (localStorage.getItem(MODE_KEY_OLD) === 'projects' || localStorage.getItem('kb_work_view') === 'projects') {
+    if (!location.hash) history.replaceState(null, '', '#projects');
+  }
+  localStorage.removeItem(MODE_KEY_OLD);
+  localStorage.removeItem('kb_work_view');
+} catch { /* storage unavailable */ }
 
 // The parts of the Tasks screen that differ between the modes.
 function renderMode() {
-  const work = mode === 'work';
-  for (const b of $('mode-switch').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
-  $('app').classList.toggle('is-work', work);
-  $('add-title').placeholder = work ? 'Add a work task…' : 'Add a task…';
   renderAddCategory();
 }
 
@@ -344,49 +324,37 @@ function matchesCategory(task) {
   return task.category?.toLowerCase() === categoryFilter;
 }
 
-// The edit form's Category buttons, one tap each. A work task shows the work categories (its own picked)
-// and "Move to Personal"; a personal task shows "Move to Work…", which opens the categories. The choice
-// is kept in a hidden input: '' personal, NONE work with no category yet, else the category.
+// The edit form's Category buttons. Only a task saved on the old Work side shows them: its category
+// (picked) and "→ Personal". The choice is kept in a hidden input: '' personal, NONE work with no
+// category, else the category.
 function renderListField(li, task) {
   const input = li.querySelector('.edit').elements.list;
-  const chips = li.querySelector('.list-chips');
-  li.querySelector('.list-field .tags-title').textContent = task.area === 'work' ? 'Category' : 'List';
+  const field = li.querySelector('.list-field');
+  field.hidden = task.area !== 'work';
   input.value = task.area === 'work' ? task.category ?? NONE : '';
-  let open = task.area === 'work';
+  if (task.area !== 'work') return;
 
-  const chip = (text, onClick, checked = null) => {
+  const chip = (text, value) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip';
     b.textContent = text;
     b.title = text;
-    if (checked !== null) {
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', String(checked));
-    }
-    b.addEventListener('click', onClick);
+    b.setAttribute('role', 'radio');
+    b.addEventListener('click', () => {
+      input.value = value;
+      draw();
+    });
     return b;
   };
-  const pick = (value) => () => {
-    input.value = value;
-    draw();
-  };
-
+  const keep = chip(task.category ?? 'Uncategorized', task.category ?? NONE);
+  const personal = chip('→ Personal', '');
+  personal.classList.add('to-list');
   function draw() {
-    if (!open) {
-      const move = chip('Move to Work…', () => {
-        open = true;
-        draw();
-      });
-      move.classList.add('to-list');
-      return chips.replaceChildren(move);
-    }
-    const names = [...settings.workCategories];
-    if (task.category && !names.includes(task.category)) names.push(task.category);
-    const personal = chip(task.area === 'work' ? '→ Personal' : 'Keep Personal', pick(''), input.value === '');
-    personal.classList.add('to-list');
-    chips.replaceChildren(...names.map((n) => chip(n, pick(n), input.value === n)), personal);
+    keep.setAttribute('aria-checked', String(input.value !== ''));
+    personal.setAttribute('aria-checked', String(input.value === ''));
   }
+  li.querySelector('.list-chips').replaceChildren(keep, personal);
   draw();
 }
 
@@ -579,7 +547,6 @@ function render() {
   renderPersonFilter();
   $('tag-filter').hidden = mode === 'work';
   const visible = tasks.filter((t) =>
-    (t.area === 'work') === (mode === 'work') &&
     (statusFilter === 'all' || (statusFilter === 'done') === (t.status === 'done')) &&
     (mode === 'work' || !tagFilter || t.tags.some((x) => x.toLowerCase() === tagFilter)) &&
     matchesCategory(t) &&
@@ -593,8 +560,8 @@ function render() {
   $('list').replaceChildren(...(dueToday.length
     ? [heading(`Due today · ${dueToday.length}`, 'is-today'), ...dueToday.map(renderTask), ...(rest.length ? [heading('Everything else', '')] : []), ...rest.map(renderTask)]
     : visible.map(renderTask)));
-  // Nothing due today and nothing overdue on this side (Personal or Work): a short all-clear instead.
-  const clear = statusFilter !== 'done' && !tasks.some((t) => (t.area === 'work') === (mode === 'work') && t.status !== 'done'
+  // Nothing due today and nothing overdue: a short all-clear instead.
+  const clear = statusFilter !== 'done' && !tasks.some((t) => t.status !== 'done'
     && (t.dueDate === today || isOverdue(t)));
   $('all-clear').hidden = !clear;
   $('empty').hidden = visible.length > 0;
@@ -768,11 +735,6 @@ $('tag-filter').addEventListener('change', (e) => {
   render();
 });
 
-$('mode-switch').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (b && b.dataset.mode !== mode) setMode(b.dataset.mode);
-});
-
 $('add-task-category').addEventListener('change', updateAddButton);
 
 $('category-filter').addEventListener('change', (e) => {
@@ -864,9 +826,8 @@ function setSite(value) {
   $('tabbar').querySelector('[data-tab="projects"]').hidden = site !== 'projects';
   $('note-folders-box').hidden = site !== 'personal';
   $('saved-reports-box').hidden = site !== 'projects';
-  $('work-categories-explain').textContent = site === 'projects'
-    ? 'You pick one of these for every project. Removing one keeps the projects already in it.'
-    : 'You pick one of these for every task you add in Work mode. Removing one keeps the tasks already in it.';
+  // Categories are only for projects now; the personal site has no Work tasks to sort.
+  $('work-categories-box').hidden = site !== 'projects';
 }
 
 // A screen the site doesn't have goes to the site's first screen instead.
