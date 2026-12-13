@@ -84,7 +84,7 @@ only on the projects site, the rest only on the personal app (`/settings`, `/con
 | POST   | `/assistant/plans/{id}/apply` | Carry out the plan's changes you left ticked (`{"changeIds": [...]}`), once |
 | GET    | `/assistant/batches` | The last 10 submitted plans, newest first |
 | POST   | `/assistant/batches/{id}/undo` | Undo a submitted plan |
-| GET    | `/tv/now?hours=5` | TV guide: Detroit antenna channels and what's on from now for the next 5 hours (up to 8) |
+| GET    | `/tv/now?hours=8` | TV guide: Detroit antenna channels and what's on from now for the next 8 hours (the most it allows) |
 | GET    | `/tv/search?q=...` | TV guide: every showing over the next 2 days whose title or episode has all the words |
 
 ### Tasks

@@ -1,11 +1,11 @@
 // The TV guide (#tv), a tab of its own in the personal app. It shows what's on Detroit's antenna
-// network channels (2.1, 4.1, 7.1, 20.1, 50.1 and 62.1; the server picks them) for the next five hours as a
+// network channels (2.1, 4.1, 7.1, 20.1, 50.1 and 62.1; the server picks them) for the next eight hours as a
 // grid (channels down the left, time across, scroll sideways), and searches the next two days for a show on them. Listings come from GET /tv/now and GET /tv/search (Tv/ on the
 // server); times are shown in Detroit time wherever the phone happens to be.
 // Uses $, api and showError from app.js.
 
 const TV_ZONE = 'America/Detroit';
-const TV_HOURS = 5;
+const TV_HOURS = 8;
 const TV_SLOT_MINUTES = 5; // one grid column; a 30-minute show spans six
 
 const tvTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TV_ZONE, hour: 'numeric', minute: '2-digit' });
