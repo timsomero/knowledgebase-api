@@ -12,10 +12,10 @@ public static class TvEndpoints
 
     public static void MapTvEndpoints(this IEndpointRouteBuilder app)
     {
-        // GET /tv/now?hours=5 — every channel, with what's on from now until `hours` from now.
+        // GET /tv/now?hours=8 — every channel, with what's on from now until `hours` from now.
         app.MapGet("/tv/now", async (int? hours, TvGuideService guide, CancellationToken ct) =>
         {
-            var span = Math.Clamp(hours ?? 5, 1, MaxHours);
+            var span = Math.Clamp(hours ?? 8, 1, MaxHours);
             var from = DateTimeOffset.UtcNow;
             var to = from.AddHours(span);
             return await Answer(guide, from, to, ct, block => new
