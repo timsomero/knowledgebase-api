@@ -19,7 +19,7 @@ const DATA_CACHE = 'kb-data';
 const SHELL = [
   '/', '/index.html', '/app.css', '/manifest.webmanifest', '/icon.svg', '/logo.svg', '/apple-touch-icon.png',
   '/app.js', '/outbox.js', '/tag-picker.js', '/person-picker.js', '/settings.js', '/projects.js', '/report.js', '/ideas.js',
-  '/rich.js', '/notes.js', '/followup.js', '/photos.js', '/workouts.js', '/assistant.js', '/tv.js', '/sports.js',
+  '/rich.js', '/notes.js', '/followup.js', '/photos.js', '/workouts.js', '/assistant.js', '/tv.js', '/sports.js', '/theme.js', '/themes.css',
 ];
 
 // Never kept: sign-in, health checks, the photo upload/download of full-size images, and the score ticker
