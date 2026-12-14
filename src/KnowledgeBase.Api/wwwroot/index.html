@@ -14,6 +14,8 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="themes.css">
+  <script src="theme.js"></script>
 </head>
 <body>
   <header>
@@ -398,6 +400,12 @@
       <div id="saved-reports-box" hidden>
         <h3 class="section-title settings-reports-title">Reports</h3>
         <a class="settings-link" href="#reports"><span>Saved reports</span><span><span id="settings-reports-count" class="count"></span> ›</span></a>
+      </div>
+      <div id="appearance-box">
+        <h3 class="section-title settings-reports-title">Appearance</h3>
+        <div id="appearance-mode" class="segmented appearance-mode" role="group" aria-label="Light or dark"></div>
+        <p class="muted settings-note">Auto follows your phone or computer. Kept on this device.</p>
+        <div id="theme-list" class="theme-list" role="group" aria-label="Theme"></div>
       </div>
       <div id="account" hidden>
         <h3 class="section-title">Account</h3>

@@ -314,6 +314,12 @@ a tab bar at the bottom opens **Tasks** (with photos), **Projects** (`#projects`
 which also has Sign out and the build number).
 On a phone, open the service URL and use "Add to Home Screen" to get an app icon.
 
+**Appearance.** Settings → Appearance (on both sites) picks Auto, Light or Dark and one of nine themes: Classic (the
+default white-and-outlines look), Motor City, Hockeytown, Honolulu Blue, Singletrack, Treestand, Timber Wolf, Up North
+and Golden Hour. Each theme only swaps CSS color variables (`wwwroot/themes.css`; `wwwroot/theme.js` sets
+`data-theme` and `data-mode` on `<html>` before the page draws), so a change applies at once with no reload. The
+choice is kept on the device (localStorage), so a phone and a laptop can differ.
+
 **On the device and offline.** A service worker (`wwwroot/sw.js`) keeps the app's own files on the phone or
 browser, so it opens at once, even while Cloud Run is still starting the server after a quiet spell. Every
 answer the app reads (tasks, notes, projects, ideas, settings...) is also kept, and with no connection the last
