@@ -272,8 +272,8 @@ hidden. Local runs with in-memory storage use a stand-in that understands a few 
 
 ### TV guide
 
-The **TV** tab in the bottom tab bar opens the TV guide (`#tv`): a grid of what's on Detroit's antenna channels
-(2.1 WJBK, 4.1 WDIV, 7.1 WXYZ, 20.1 WMYD, 50.1 WKBD and 62.1 WWJ; `TV_GUIDE_CHANNELS` changes the list) for the next five
+A **TV guide** link in Settings opens the TV guide (`#tv`): a grid of what's on Detroit's antenna channels
+(2.1 WJBK, 4.1 WDIV, 7.1 WXYZ, 20.1 WMYD, 50.1 WKBD and 62.1 WWJ; `TV_GUIDE_CHANNELS` changes the list) for the next eight
 hours, and a search for a show over the next two days. Times are Detroit time.
 
 The listings come from tvlistings.gracenote.com, the free listings site Gracenote runs, for the over-the-air
