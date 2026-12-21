@@ -825,6 +825,7 @@ function setSite(value) {
   document.title = site === 'projects' ? 'TFAssist Projects' : 'TFAssist';
   $('tabbar').querySelector('[data-tab="projects"]').hidden = site !== 'projects';
   $('note-folders-box').hidden = site !== 'personal';
+  $('tv-guide-box').hidden = site !== 'personal';
   $('saved-reports-box').hidden = site !== 'projects';
   // Categories are only for projects now; the personal site has no Work tasks to sort.
   $('work-categories-box').hidden = site !== 'projects';
@@ -840,7 +841,7 @@ function siteHome(screen) {
 
 // The screen is chosen by the URL hash, so the phone's back button moves between screens. The tab bar at
 // the bottom opens the main ones (the projects site has none); the others have a back link to their tab:
-//   (none) Tasks · #projects Projects · #notes Notes · #ideas Ideas · #workout Workouts · #tv TV guide · #settings Settings
+//   (none) Tasks · #projects Projects · #notes Notes · #ideas Ideas · #workout Workouts · #settings Settings (#tv TV guide is opened from Settings)
 //   #project/<id> a project's page (#project/new adds one) · #projects/archived archived projects
 //   #report the leadership report
 //   #reports Saved reports · #reports/<id> a saved report
@@ -860,7 +861,7 @@ const TABS = {
   idea: { tab: 'ideas', back: ['#ideas', 'Ideas'] },
   notes: { tab: 'notes', title: 'Notes' },
   note: { tab: 'notes', back: ['#notes', 'Notes'] },
-  tv: { tab: 'tv', title: 'TV guide' },
+  tv: { tab: 'settings', back: ['#settings', 'Settings'] },
   followup: { tab: 'tasks', back: ['#', 'Tasks'] },
   'saved-report': { tab: 'settings', back: ['#reports', 'Saved reports'] },
   'workout-config': { tab: 'workouts', back: ['#workout', 'Workouts'] },
@@ -896,7 +897,7 @@ function renderAvatar() {
 const TAB_KEY = 'kb_tab';
 try {
   const lastTab = localStorage.getItem(TAB_KEY);
-  if (!location.hash && ['#projects', '#workout', '#tv', '#settings'].includes(lastTab) && !(site === 'personal' && lastTab === '#projects'))
+  if (!location.hash && ['#projects', '#workout', '#settings'].includes(lastTab) && !(site === 'personal' && lastTab === '#projects'))
     history.replaceState(null, '', lastTab);
 } catch { /* storage unavailable */ }
 
